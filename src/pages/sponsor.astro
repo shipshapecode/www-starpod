@@ -44,7 +44,8 @@ const [impressions, ...reach] = reachStats;
 
 /**
  * The wall, in reading order. A photo either sets its row's height (`ar`) or
- * fills whatever height its row has (`fill`); posts always fill. Spans are
+ * fills whatever height its row has; a column of posts shares its row's
+ * height, the last post taking what the first leaves. Spans are
  * out of six columns; under 48rem of wall everything stacks two across.
  */
 type Tile =
@@ -62,7 +63,7 @@ type Tile =
       stat?: { value: string; label: string };
       wide?: boolean;
     }
-  | { kind: 'post'; post: (typeof xPosts)[number]; span: 2 | 3 };
+  | { kind: 'posts'; posts: Array<(typeof xPosts)[number]>; span: 2 | 3 };
 
 const wall: Array<Tile> = [
   {
@@ -75,25 +76,7 @@ const wall: Array<Tile> = [
     stat: { value: 'Top 10%', label: 'Podcast worldwide by downloads' },
     wide: true
   },
-  { kind: 'post', post: xPosts[2], span: 2 },
-  { kind: 'post', post: xPosts[0], span: 3 },
-  {
-    kind: 'photo',
-    src: reactMiami,
-    alt: 'The hosts recording live with Ken Wheeler in beach chairs at React Miami',
-    facts: 'React Miami · That post, being recorded with Ken Wheeler',
-    pos: 'center bottom',
-    span: 3,
-    ar: '2 / 1'
-  },
-  {
-    kind: 'photo',
-    src: adamAward,
-    alt: "Adam Argyle handing out a prize at Warp's welcome reception, CascadiaJS 2026",
-    facts: "Warp's welcome reception · Dignity optional",
-    span: 2,
-    stat: { value: '58.5K', label: 'X followers, @argyleink alone' }
-  },
+  { kind: 'posts', posts: [xPosts[2], xPosts[0]], span: 2 },
   {
     kind: 'photo',
     src: crowdHands,
@@ -109,19 +92,35 @@ const wall: Array<Tile> = [
   },
   {
     kind: 'photo',
+    src: adamAward,
+    alt: "Adam Argyle handing out a prize at Warp's welcome reception, CascadiaJS 2026",
+    facts: "Warp's welcome reception · Dignity optional",
+    span: 2,
+    stat: { value: '58.5K', label: 'X followers, @argyleink alone' }
+  },
+  {
+    kind: 'photo',
+    src: reactMiami,
+    alt: 'The hosts recording live with Ken Wheeler in beach chairs at React Miami',
+    facts: 'React Miami · That post, being recorded with Ken Wheeler',
+    pos: 'center bottom',
+    span: 3,
+    ar: '2 / 1'
+  },
+  {
+    kind: 'photo',
     src: warpReception,
     alt: 'Adam Argyle on the mic helping run Warp’s welcome reception at CascadiaJS 2026',
     facts: 'CascadiaJS 2026 · Adam emceeing the Warp event',
-    span: 2,
-    ar: '4 / 3'
+    span: 3
   },
   {
     kind: 'photo',
     src: thatConf,
     alt: 'The hosts recording a live episode on stage at THAT Conference',
     facts: 'THAT Conference · Live, with James Quick',
-    span: 2,
-    ar: '4 / 3'
+    span: 3,
+    ar: '16 / 10'
   },
   {
     kind: 'photo',
@@ -130,8 +129,8 @@ const wall: Array<Tile> = [
     facts: 'On the road · With bdougie',
     pos: 'center bottom',
     zoom: 1.3,
-    span: 2,
-    ar: '4 / 3'
+    span: 3,
+    ar: '16 / 10'
   }
 ];
 
@@ -198,9 +197,14 @@ const display =
       <ul class="gr-grid m-0 grid list-none gap-x-4 gap-y-6 p-0">
         {
           wall.map((tile) =>
-            tile.kind === 'post' ? (
-              <li class="ep-reveal grid self-start" style={`--span: ${tile.span}`}>
-                <XPostCard post={tile.post} />
+            tile.kind === 'posts' ? (
+              <li
+                class="ep-reveal grid grid-rows-[auto_1fr] gap-4"
+                style={`--span: ${tile.span}`}
+              >
+                {tile.posts.map((post) => (
+                  <XPostCard post={post} />
+                ))}
               </li>
             ) : (
               <li
