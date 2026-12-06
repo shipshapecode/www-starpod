@@ -1,4 +1,16 @@
 ---
+// Warp's campaign reel in the stage's media frame: Media Ground behind the
+// picture, the frame radius, the Soft shadow, and the stage's own controls
+// rather than the browser's: the On-Media play disc bottom-left with a Media
+// Glass time chip beside it, sound and fullscreen as glass circles. The page
+// plays it only while it is on screen (sponsor.astro).
+import {
+  ExpandIcon,
+  PauseIcon,
+  PlayIcon,
+  VolumeIcon
+} from 'starpod/src/components/icons';
+
 export interface Props {
   class?: string;
 }
@@ -6,32 +18,167 @@ export interface Props {
 const { class: className } = Astro.props;
 ---
 
-<figure class:list={['overflow-hidden', className]}>
+<figure
+  class:list={[
+    'gr-reel group relative m-0 overflow-clip rounded-(--radius-frame) bg-media-ground shadow-(--shadow-soft)',
+    className
+  ]}
+  data-reel
+>
   <video
+    aria-label="Warp's 90-day campaign with Whiskey Web and Whatnot"
     class="block aspect-video w-full"
-    controls
+    data-sponsor-autoplay
     loop
     muted
     playsinline
-    preload="metadata"
     poster="/video/warp-sponsor-example.jpg"
-    data-sponsor-autoplay
+    preload="metadata"
   >
     <source src="/video/warp-sponsor-example.mp4" type="video/mp4" />
   </video>
+
+  <div
+    class="pointer-events-none absolute inset-x-0 bottom-0 flex items-end gap-3 p-4 sm:p-5"
+  >
+    <button
+      aria-label="Play the reel"
+      class="stage-play gr-reel-play"
+      data-reel-play
+      type="button"
+    >
+      <span class="gr-glyph-play"><PlayIcon size={26} /></span>
+      <span class="gr-glyph-pause"><PauseIcon size={26} /></span>
+    </button>
+    <span class="gr-glass mb-2 px-2.5 tabular-nums" data-reel-time>0:33</span>
+    <span class="ml-auto flex gap-2">
+      <button
+        aria-label="Turn the sound on"
+        aria-pressed="false"
+        class="gr-glass gr-glass-circle"
+        data-reel-sound
+        type="button"
+      >
+        <span class="gr-glyph-muted"><VolumeIcon muted size={18} /></span>
+        <span class="gr-glyph-sound"><VolumeIcon size={18} /></span>
+      </button>
+      <button
+        aria-label="Watch full screen"
+        class="gr-glass gr-glass-circle"
+        data-reel-full
+        type="button"
+      >
+        <ExpandIcon size={18} />
+      </button>
+    </span>
+  </div>
 </figure>
 
-<script>
-  const init = () => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+<style>
+  .gr-glass {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.75rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--media-glass);
+    color: var(--on-media);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-demibold);
+    pointer-events: auto;
+  }
 
-    document
-      .querySelectorAll<HTMLVideoElement>('[data-sponsor-autoplay]')
-      .forEach((video) => {
-        video.play().catch(() => {
-          /* Autoplay refused; the controls are still there. */
-        });
+  .gr-glass-circle {
+    width: 2.5rem;
+    height: 2.5rem;
+    cursor: pointer;
+    transition: background-color var(--quick) ease;
+
+    &:hover {
+      background: color-mix(in oklch, var(--media-shade) 88%, transparent);
+    }
+  }
+
+  /* Each button holds both glyphs; the reel's state picks one. */
+  .gr-glyph-play,
+  .gr-glyph-muted,
+  [data-playing] .gr-glyph-pause,
+  [data-sound] .gr-glyph-sound {
+    display: contents;
+  }
+
+  .gr-glyph-pause,
+  .gr-glyph-sound,
+  [data-playing] .gr-glyph-play,
+  [data-sound] .gr-glyph-muted {
+    display: none;
+  }
+
+  /* As on the stage: while the reel plays the disc steps aside, and comes
+     back for the pointer or the keyboard. */
+  .gr-reel[data-playing] .gr-reel-play {
+    opacity: 0;
+  }
+
+  .gr-reel[data-playing]:hover .gr-reel-play,
+  .gr-reel-play:focus-visible {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  const clock = (seconds: number) =>
+    `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
+  const init = () => {
+    document.querySelectorAll<HTMLElement>('[data-reel]').forEach((reel) => {
+      if (reel.dataset.ready !== undefined) return;
+      reel.dataset.ready = '';
+      const video = reel.querySelector('video')!;
+      const play = reel.querySelector<HTMLButtonElement>('[data-reel-play]')!;
+      const time = reel.querySelector<HTMLElement>('[data-reel-time]')!;
+      const sound = reel.querySelector<HTMLButtonElement>('[data-reel-sound]')!;
+      const full = reel.querySelector<HTMLButtonElement>('[data-reel-full]')!;
+
+      const sync = () => {
+        reel.toggleAttribute('data-playing', !video.paused);
+        play.setAttribute(
+          'aria-label',
+          video.paused ? 'Play the reel' : 'Pause the reel'
+        );
+      };
+      video.addEventListener('play', sync);
+      video.addEventListener('pause', sync);
+      // Time left while it plays, its length at rest.
+      const tick = () => {
+        if (!video.duration) return;
+        time.textContent = video.currentTime
+          ? `${clock(video.currentTime)} / ${clock(video.duration)}`
+          : clock(video.duration);
+      };
+      video.addEventListener('loadedmetadata', tick);
+      video.addEventListener('timeupdate', tick);
+
+      play.addEventListener('click', () => {
+        if (video.paused) video.play().catch(() => {});
+        else video.pause();
       });
+      sound.addEventListener('click', () => {
+        video.muted = !video.muted;
+        reel.toggleAttribute('data-sound', !video.muted);
+        sound.setAttribute('aria-pressed', String(!video.muted));
+        sound.setAttribute(
+          'aria-label',
+          video.muted ? 'Turn the sound on' : 'Turn the sound off'
+        );
+      });
+      full.addEventListener('click', () => {
+        video.requestFullscreen?.().catch(() => {});
+      });
+      sync();
+      tick();
+    });
   };
 
   init();

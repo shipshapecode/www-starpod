@@ -103,11 +103,11 @@ export const reachStats: Array<ReachStat> = [
     detail: '339 videos and counting'
   },
   {
-    value: '10K',
+    value: '3–10K',
     target: 10,
     suffix: 'K',
     label: 'Downloads per episode',
-    detail: '3–10K, top 10% of podcasts'
+    detail: 'Top 10% of podcasts'
   }
 ];
 

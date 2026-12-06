@@ -1,16 +1,21 @@
 ---
-// A fully custom page: Starpod injects the core site routes, and anything
-// else lives in your own src/pages/, composed from the package's building
-// blocks. This one is whiskey.fm's sponsorship pitch and doubles as the
-// reference implementation for custom pages.
+// whiskey.fm's sponsorship pitch, composed in Starpod's own grammar: the
+// opening is the home page's hero, the wall is laid out like the archive,
+// the hosts are About's posters, partners are the episode page's sponsor
+// cards. It reuses the package's episode and About styles rather than
+// restyling them.
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 
+import { XIcon } from 'starpod/src/components/icons';
+import 'starpod/src/styles/episode.css';
 import Layout from 'starpod/layout';
+
 import AdPackageCard from '../components/AdPackageCard.astro';
-import XPostCard from '../components/sponsor/XPostCard.astro';
-import PartnerCard from '../components/sponsor/PartnerCard.astro';
 import CaseStudyVideo from '../components/sponsor/CaseStudyVideo.astro';
+import { ArrowDownIcon, ArrowRightIcon } from '../components/sponsor/icons';
+import PartnerCard from '../components/sponsor/PartnerCard.astro';
+import XPostCard from '../components/sponsor/XPostCard.astro';
 import {
   adPackages,
   hostProfiles,
@@ -18,890 +23,608 @@ import {
   reachStats,
   xPosts
 } from '../data/sponsor';
-
-import bottlePhoto from '../img/events/hosts-cascadiajs-bottle.jpg';
-import robbieStage from '../img/events/robbie-cascadiajs-stage.jpg';
+import adamAward from '../img/events/adam-warp-award.jpg';
 import warpReception from '../img/events/adam-warp-reception.jpg';
 import crowdHands from '../img/events/cascadiajs-crowd-hands.jpg';
-import adamAward from '../img/events/adam-warp-award.jpg';
-import thatConf from '../img/events/live-that-conf.jpg';
-import reactMiami from '../img/events/live-ken-wheeler.jpg';
-import liveBdougie from '../img/events/live-bdougie.jpg';
-import widePhoto from '../img/events/hosts-cascadiajs-wide.jpg';
-import robbiePortrait from '../img/events/robbie-cascadiajs-talk.jpg';
 import adamPortrait from '../img/events/adam-cascadiajs-podium.jpg';
+import bottlePhoto from '../img/events/hosts-cascadiajs-bottle.jpg';
+import widePhoto from '../img/events/hosts-cascadiajs-wide.jpg';
+import liveBdougie from '../img/events/live-bdougie.jpg';
+import reactMiami from '../img/events/live-ken-wheeler.jpg';
+import thatConf from '../img/events/live-that-conf.jpg';
+import robbieStage from '../img/events/robbie-cascadiajs-stage.jpg';
+import robbiePortrait from '../img/events/robbie-cascadiajs-talk.jpg';
 
 const hostPhotos: Record<string, ImageMetadata> = {
   RobbieWagner: robbiePortrait,
   argyleink: adamPortrait
 };
 
-const claim = 'This is what sponsoring us actually looks like.'.split(' ');
+const [impressions, ...reach] = reachStats;
+
+/**
+ * The wall, in reading order. A photo either sets its row's height (`ar`) or
+ * fills whatever height its row has (`fill`); posts always fill. Spans are
+ * out of six columns; under 48rem of wall everything stacks two across.
+ */
+type Tile =
+  | {
+      kind: 'photo';
+      src: ImageMetadata;
+      alt: string;
+      facts: string;
+      span: 2 | 3 | 4;
+      ar?: string;
+      /** Where the crop sits, and how far in it zooms from there, to keep
+          lettering the photo itself cuts off out of the frame. */
+      pos?: string;
+      zoom?: number;
+      stat?: { value: string; label: string };
+      wide?: boolean;
+    }
+  | { kind: 'post'; post: (typeof xPosts)[number]; span: 2 | 3 };
+
+const wall: Array<Tile> = [
+  {
+    kind: 'photo',
+    src: robbieStage,
+    alt: 'Robbie Wagner speaking on stage at CascadiaJS 2026',
+    facts: 'CascadiaJS 2026 · Robbie, on the mic',
+    span: 4,
+    ar: '16 / 10',
+    stat: { value: 'Top 10%', label: 'Podcast worldwide by downloads' },
+    wide: true
+  },
+  { kind: 'post', post: xPosts[2], span: 2 },
+  { kind: 'post', post: xPosts[0], span: 3 },
+  {
+    kind: 'photo',
+    src: reactMiami,
+    alt: 'The hosts recording live with Ken Wheeler in beach chairs at React Miami',
+    facts: 'React Miami · That post, being recorded with Ken Wheeler',
+    pos: 'center bottom',
+    span: 3,
+    ar: '2 / 1'
+  },
+  {
+    kind: 'photo',
+    src: adamAward,
+    alt: "Adam Argyle handing out a prize at Warp's welcome reception, CascadiaJS 2026",
+    facts: "Warp's welcome reception · Dignity optional",
+    span: 2,
+    stat: { value: '58.5K', label: 'X followers, @argyleink alone' }
+  },
+  {
+    kind: 'photo',
+    src: crowdHands,
+    alt: "The CascadiaJS audience raising hands during the hosts' session",
+    facts: 'CascadiaJS 2026 · Hands up if you deploy on Fridays',
+    span: 4,
+    ar: '16 / 10',
+    stat: {
+      value: impressions.value,
+      label: 'Monthly impressions, audio + video + social'
+    },
+    wide: true
+  },
+  {
+    kind: 'photo',
+    src: warpReception,
+    alt: 'Adam Argyle on the mic helping run Warp’s welcome reception at CascadiaJS 2026',
+    facts: 'CascadiaJS 2026 · Adam emceeing the Warp event',
+    span: 2,
+    ar: '4 / 3'
+  },
+  {
+    kind: 'photo',
+    src: thatConf,
+    alt: 'The hosts recording a live episode on stage at THAT Conference',
+    facts: 'THAT Conference · Live, with James Quick',
+    span: 2,
+    ar: '4 / 3'
+  },
+  {
+    kind: 'photo',
+    src: liveBdougie,
+    alt: 'The hosts recording a live episode with bdougie in front of a bourbon backdrop',
+    facts: 'On the road · With bdougie',
+    pos: 'center bottom',
+    zoom: 1.3,
+    span: 2,
+    ar: '4 / 3'
+  }
+];
+
+// Prices are written as people say them ("$250", "$2.4k").
+const dollars = (price: string) =>
+  parseFloat(price.replace(/[^\d.]/g, '')) * (/k$/i.test(price) ? 1000 : 1);
+const lowestPrice = adPackages
+  .map((pkg) => pkg.price)
+  .sort((a, b) => dollars(a) - dollars(b))[0];
+
+// The condensed uppercase display voice every Starpod title speaks in.
+const display =
+  'm-0 font-display leading-none font-extrabold tracking-snug text-balance uppercase [font-stretch:72%]';
 ---
 
 <Layout title="Sponsor">
-
-  <div
-    class="green-room wall-motion relative z-10 mb-2 px-8 pb-8 lg:px-18 lg:pb-16"
-    data-wall-motion
-  >
-    <!--
-    THESIS: The proof IS the hero — a dense wall of real artifacts (stage
-    photos, X posts, live frames, stat passes) a sponsor can rummage through.
-    Refuses the tidy hero-plus-sections pitch page.
-    OWN-WORLD: The site's light/dark oklch system, Inter, purple/cyan accents;
-    evidence-wall grammar — scraps repack rather than scale across
-    breakpoints, hover lifts a scrap forward; laminate-pass stat chips with
-    gradient edges.
-    STORY: A sponsor lands in the mess of real evidence, believes it because
-    nothing looks templated, then reads straight through: people, reach,
-    case, partners, packages.
-    FIRST VIEWPORT: The bottle photo spanning two thirds of the row beside the
-    claim plate: "This is what sponsoring us actually looks like." with two
-    actions; an aligned 6-column wall of photos, posts, and passes below.
-    MOTION: The motion explains the world. On load the scraps get pinned to
-    the wall (the one authored moment), the wall drifts with scroll like a
-    layered surface, and every section below earns one motion that carries
-    meaning: a ledger that rules itself, a plate that settles, a list that
-    arrives as a list, a card whose ring completes when you reach for it.
-    FORM: Evidence collage; candidate 4 of 7; seed 153ac46c.
-    FINISH: unreviewed and undocumented is unfinished; this build ends with
-    the finish review, the verdict, DESIGN.md, and every shipping raster
-    carrying its provenance.
-    -->
-
-    <section class="relative" data-hero>
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <figure
-          class="scrap relative m-0 overflow-hidden rounded-xl md:col-span-2"
-          style="--i: 0; --depth: 0.35"
+  <div class="green-room relative z-10" data-green-room>
+    <section
+      aria-labelledby="gr-title"
+      class="grid items-center gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-12"
+    >
+      <figure class="tilt m-0" data-props-for="pointer-local">
+        <div
+          class="tilt-body gr-art relative overflow-clip rounded-tile bg-raised shadow-(--shadow-soft)"
         >
           <Image
-            class="aspect-[3/2] h-full w-full object-cover"
-            src={bottlePhoto}
             alt="Adam Argyle raising a bottle of bourbon next to Robbie Wagner on stage at CascadiaJS 2026"
-            widths={[640, 960, 1440]}
-            sizes="(min-width: 768px) 38rem, 100vw"
+            class="block aspect-[3/2] h-auto w-full object-cover"
             loading="eager"
-          />
-          <figcaption class="scrap-caption">
-            CascadiaJS 2026, mainstage
-          </figcaption>
-        </figure>
-
-        <div
-          class="claim-plate dark:bg-dark-background relative flex flex-col justify-center rounded-2xl bg-white p-6 shadow-2xl lg:p-7"
-          style="--i: 1; --depth: 0.5"
-        >
-          <h1
-            class="text-light-text-heading text-2xl leading-tight font-extrabold text-balance lg:text-3xl dark:text-white"
-          >
-            {
-              claim.map((word, i) => (
-                <>
-                  <span class="w">
-                    <span class="wi" style={`--w: ${i}`}>
-                      {word}
-                    </span>
-                  </span>{' '}
-                </>
-              ))
-            }
-          </h1>
-          <p class="mt-3">
-            Real stages, real posts, real people. You're not buying a slot —
-            you're backing Robbie and Adam.
-          </p>
-          <div class="mt-5 flex flex-wrap items-center gap-4">
-            <a class="btn" href="#packages">
-              <span
-                class="text-light-text-heading rounded-full px-6 py-3 text-center text-sm dark:text-white"
-              >
-                See the packages
-              </span>
-            </a>
-            <a
-              href="/contact"
-              class="text-light-text-heading text-sm font-semibold underline decoration-[#8A63FF]/50 underline-offset-4 hover:decoration-[#8A63FF] dark:text-white dark:decoration-[#42C8F3]/50 dark:hover:decoration-[#42C8F3]"
-            >
-              Talk to us
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div class="wall mt-4 grid grid-cols-2 gap-4 md:grid-cols-6">
-        <figure
-          class="scrap relative col-span-2 m-0 overflow-hidden rounded-xl md:col-span-4"
-          style="--i: 2; --depth: 0.35"
-        >
-          <Image
-            class="aspect-[16/10] w-full object-cover"
-            src={robbieStage}
-            alt="Robbie Wagner speaking on stage at CascadiaJS 2026"
+            sizes="(min-width: 1024px) 40rem, 100vw"
+            src={bottlePhoto}
             widths={[640, 960, 1440]}
-            sizes="(min-width: 768px) 31rem, 100vw"
           />
-          <figcaption class="scrap-caption">Robbie, on the mic</figcaption>
-        </figure>
-
-        <div
-          class="col-span-2 grid grid-cols-2 gap-4 md:col-span-2 md:grid-cols-1"
-        >
-          <p class="scrap pass" style="--i: 3; --depth: 1">
-            <span
-              class="pass-value"
-              data-count="58.5"
-              data-decimals="1"
-              data-suffix="K">58.5K</span
-            >
-            <span class="pass-label">X followers, @argyleink alone</span>
-          </p>
-          <p class="scrap pass" style="--i: 4; --depth: 1">
-            <span class="pass-value">Top 10%</span>
-            <span class="pass-label">podcast worldwide by downloads</span>
-          </p>
+          <figcaption class="gr-chip absolute bottom-3 left-3">
+            CascadiaJS 2026 · Mainstage
+          </figcaption>
         </div>
+      </figure>
 
-        <div
-          class="scrap col-span-2 grid rounded-xl md:col-span-3"
-          style="--i: 5; --depth: 0.8"
+      <div>
+        <h1
+          class={`${display} max-w-headline text-[clamp(2.25rem,1.4rem+3vw,4rem)] text-ink`}
+          id="gr-title"
         >
-          <XPostCard post={xPosts[0]} />
+          This is what sponsoring us actually looks like.
+        </h1>
+        <p
+          class="mt-5 mb-0 max-w-lead text-2xl leading-relaxed text-pretty text-text"
+        >
+          Real stages, real posts, real people. You're not buying a slot —
+          you're backing Robbie and Adam.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a class="button-primary" data-to-packages href="#packages">
+            See the packages
+            <ArrowDownIcon size={18} />
+          </a>
+          <a class="button-secondary" href="/contact">Talk to us</a>
         </div>
-
-        <figure
-          class="scrap relative col-span-2 m-0 overflow-hidden rounded-xl md:col-span-3"
-          style="--i: 6; --depth: 0.35"
-        >
-          <Image
-            class="aspect-[16/10] h-full w-full object-cover"
-            src={reactMiami}
-            alt="The hosts recording live with Ken Wheeler in beach chairs at React Miami"
-            widths={[640, 960]}
-            sizes="(min-width: 768px) 23rem, 100vw"
-          />
-          <figcaption class="scrap-caption">
-            That post, being recorded — live at React Miami with Ken Wheeler
-          </figcaption>
-        </figure>
-
-        <figure
-          class="scrap relative m-0 hidden overflow-hidden rounded-xl md:col-span-2 md:block"
-          style="--i: 7; --depth: 0.5"
-        >
-          <Image
-            class="h-full w-full object-cover"
-            src={adamAward}
-            alt="Adam Argyle handing out a prize at Warp's welcome reception, CascadiaJS 2026"
-            widths={[480, 768]}
-            sizes="15rem"
-          />
-          <figcaption class="scrap-caption">
-            Warp's welcome reception. Dignity optional.
-          </figcaption>
-        </figure>
-
-        <figure
-          class="scrap relative col-span-2 m-0 overflow-hidden rounded-xl md:col-span-4"
-          style="--i: 8; --depth: 0.35"
-        >
-          <Image
-            class="aspect-[16/10] h-full w-full object-cover"
-            src={crowdHands}
-            alt="The CascadiaJS audience raising hands during the hosts' session"
-            widths={[640, 960, 1440]}
-            sizes="(min-width: 768px) 31rem, 100vw"
-          />
-          <figcaption class="scrap-caption">
-            Hands up if you deploy on Fridays
-          </figcaption>
-        </figure>
-
-        <figure
-          class="scrap relative m-0 hidden overflow-hidden rounded-xl md:col-span-3 md:block"
-          style="--i: 9; --depth: 0.5"
-        >
-          <Image
-            class="aspect-[16/10] h-full w-full object-cover"
-            src={warpReception}
-            alt="Adam Argyle on the mic helping run Warp's welcome reception at CascadiaJS 2026"
-            widths={[640, 960]}
-            sizes="23rem"
-          />
-          <figcaption class="scrap-caption">
-            Adam emceeing the Warp event at CascadiaJS
-          </figcaption>
-        </figure>
-
-        <div class="col-span-2 grid gap-4 md:col-span-3">
-          <p class="scrap pass" style="--i: 10; --depth: 1">
-            <span
-              class="pass-value"
-              data-count="100"
-              data-decimals="0"
-              data-suffix="K+">100K+</span
-            >
-            <span class="pass-label"
-              >monthly impressions, audio + video + social</span
-            >
-          </p>
-          <div
-            class="scrap hidden rounded-xl md:grid"
-            style="--i: 11; --depth: 0.8"
-          >
-            <XPostCard post={xPosts[2]} />
-          </div>
-        </div>
-
-        <figure
-          class="scrap relative m-0 hidden overflow-hidden rounded-xl md:col-span-3 md:block"
-          style="--i: 12; --depth: 0.5"
-        >
-          <Image
-            class="aspect-[16/10] h-full w-full object-cover"
-            src={thatConf}
-            alt="The hosts recording a live episode on stage at THAT Conference"
-            widths={[640, 960]}
-            sizes="23rem"
-          />
-          <figcaption class="scrap-caption">
-            Live from THAT Conference, with James Quick
-          </figcaption>
-        </figure>
-
-        <figure
-          class="scrap relative m-0 hidden overflow-hidden rounded-xl md:col-span-3 md:block"
-          style="--i: 13; --depth: 0.5"
-        >
-          <Image
-            class="aspect-[16/10] h-full w-full object-cover"
-            src={liveBdougie}
-            alt="The hosts recording a live episode with bdougie in front of a bourbon backdrop"
-            widths={[640, 960]}
-            sizes="23rem"
-          />
-          <figcaption class="scrap-caption">
-            On the road with bdougie
-          </figcaption>
-        </figure>
       </div>
     </section>
 
-    <div class="mt-16">
-      <div class="mid relative">
-        <section id="the-two-of-us" class="scroll-mt-8">
-          <h2
-            class="text-light-text-heading text-3xl font-bold text-balance lg:text-4xl dark:text-white"
-          >
-            The two of us
-          </h2>
-
-          <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-            {
-              hostProfiles.map((host) => (
-                <article class="host-card dark:border-dark-border dark:bg-dark-background overflow-clip rounded-2xl border border-gray-200 bg-white">
-                  <div class="relative aspect-[4/3] overflow-hidden">
-                    <Image
-                      class="h-full w-full object-cover"
-                      src={hostPhotos[host.handle]}
-                      alt={`${host.name} on stage at CascadiaJS 2026`}
-                      widths={[480, 768, 1080]}
-                      sizes="(min-width: 768px) 22rem, 100vw"
-                    />
-                    <p class="absolute right-3 bottom-3 rounded-full bg-black/70 px-3 py-1 text-sm font-bold text-white tabular-nums">
-                      {host.followers} on X
-                    </p>
-                  </div>
-                  <div class="p-6">
-                    <h3 class="text-light-text-heading text-xl font-bold dark:text-white">
-                      <a href={host.url} target="_blank" rel="noopener">
-                        {host.name}
-                      </a>
-                    </h3>
-                    <p class="mt-1 text-sm font-semibold">{host.role}</p>
-                    <ul class="mt-4 space-y-2 text-[15px]">
-                      {host.creds.map((cred) => (
-                        <li class="cred flex gap-2.5">
-                          <svg
-                            class="mt-1.5 h-2 w-2 shrink-0 text-[#8A63FF] dark:text-[#42C8F3]"
-                            viewBox="0 0 8 8"
-                            fill="currentColor"
-                            aria-hidden="true"
-                          >
-                            <circle cx="4" cy="4" r="4" />
-                          </svg>
-                          {cred}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </article>
-              ))
-            }
-          </div>
-        </section>
-
-        <section id="reach" class="mt-16 scroll-mt-8">
-          <h2
-            class="text-light-text-heading text-3xl font-bold text-balance lg:text-4xl dark:text-white"
-          >
-            And the numbers the wall didn't fit
-          </h2>
-
-          <div class="mt-8">
-            {
-              reachStats.slice(1).map((stat) => (
-                <div class="reach-row flex flex-col gap-1 py-5 sm:flex-row sm:items-baseline sm:gap-6">
-                  <span
-                    class="text-light-text-heading w-32 shrink-0 text-4xl font-extrabold tracking-tight tabular-nums dark:text-white"
-                    data-count={stat.target}
-                    data-decimals={Number.isInteger(stat.target) ? 0 : 1}
-                    data-suffix={stat.suffix}
-                  >
-                    {stat.value}
-                  </span>
-                  <p>
-                    <span class="text-light-text-heading font-bold dark:text-white">
-                      {stat.label}
-                    </span>
-                    <span class="block text-sm">{stat.detail}</span>
-                  </p>
-                </div>
-              ))
-            }
-          </div>
-        </section>
-
-        <section id="case-study" class="mt-16 scroll-mt-8">
-          <h2
-            class="text-light-text-heading text-3xl font-bold text-balance lg:text-4xl dark:text-white"
-          >
-            Proof it works: Warp's 90 days
-          </h2>
-          <p class="mt-3 max-w-2xl text-lg">
-            A host-read campaign across audio, video, and social — still
-            converting long after the episodes aired.
-          </p>
-
-          <CaseStudyVideo
-            class="plate dark:border-dark-border mt-6 rounded-2xl border border-gray-200"
-          />
-
-          <a
-            href="/sponsors/warp"
-            class="group text-light-text-heading mt-6 inline-flex items-center gap-3 text-lg font-semibold dark:text-white"
-          >
-            See Warp's 90-day results
-            <svg
-              class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 12h14m-7-7l7 7-7 7"></path>
-            </svg>
-          </a>
-        </section>
-
-        <section id="partners" class="mt-16 scroll-mt-8">
-          <h2
-            class="text-light-text-heading text-3xl font-bold text-balance lg:text-4xl dark:text-white"
-          >
-            Brands that have been on the wall
-          </h2>
-
-          <div class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
-            {
-              partners.map((partner) => (
-                <PartnerCard
-                  partner={partner}
-                  class={partner.caseStudy && 'md:col-span-2'}
-                />
-              ))
-            }
-          </div>
-        </section>
-
-        <div class="pill-dock">
-          <div class="pill" data-pill>
-            <a class="btn pill-btn" href="#packages">
-              <span
-                class="text-light-text-heading inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm dark:text-white"
+    <section aria-label="The wall" class="gr-wall mt-12 lg:mt-16">
+      <ul class="gr-grid m-0 grid list-none gap-x-4 gap-y-6 p-0">
+        {
+          wall.map((tile) =>
+            tile.kind === 'post' ? (
+              <li class="ep-reveal grid self-start" style={`--span: ${tile.span}`}>
+                <XPostCard post={tile.post} />
+              </li>
+            ) : (
+              <li
+                class:list={[
+                  'ep-reveal grid',
+                  tile.ar ? 'gr-sets' : 'gr-fills'
+                ]}
+                style={`--span: ${tile.span}`}
               >
-                Packages from $250
-                <svg
-                  class="h-3.5 w-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.25"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 5v14m-7-7l7 7 7-7"></path>
-                </svg>
-              </span>
-            </a>
-          </div>
-        </div>
-      </div>
+                <figure class="gr-tile m-0 grid grid-rows-[1fr_auto] gap-2">
+                  <div
+                    class="gr-art relative min-h-0 overflow-clip rounded-tile bg-raised"
+                    style={tile.ar && `aspect-ratio: ${tile.ar}`}
+                  >
+                    <Image
+                      alt={tile.alt}
+                      class="absolute inset-0 h-full w-full object-cover"
+                      style={
+                        tile.pos &&
+                        `object-position: ${tile.pos}; transform-origin: ${tile.pos}; --zoom: ${tile.zoom ?? 1}`
+                      }
+                      sizes={
+                        tile.wide
+                          ? '(min-width: 1024px) 40rem, 100vw'
+                          : '(min-width: 1024px) 26rem, 100vw'
+                      }
+                      src={tile.src}
+                      widths={tile.wide ? [640, 960, 1440] : [480, 768, 960]}
+                    />
+                    {tile.stat && (
+                      <p class="gr-stat absolute bottom-3 left-3 m-0">
+                        <span class="gr-stat-value">{tile.stat.value}</span>
+                        <span class="gr-stat-label">{tile.stat.label}</span>
+                      </p>
+                    )}
+                  </div>
+                  <figcaption class="px-1 text-[0.8125rem] leading-snug font-medium text-pretty text-muted">
+                    {tile.facts}
+                  </figcaption>
+                </figure>
+              </li>
+            )
+          )
+        }
+      </ul>
+    </section>
 
-      <section id="packages" class="mt-16 scroll-mt-8">
-        <h2
-          class="text-light-text-heading text-3xl font-bold text-balance lg:text-4xl dark:text-white"
-        >
-          Pick your barrel
-        </h2>
-        <p class="mt-3 max-w-2xl text-lg">
-          Self-serve checkout. Host-read, baked in, evergreen.
-        </p>
-
-        <div class="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-2">
-          {
-            adPackages.map((pkg) => (
-              <div class="pkg">
-                <AdPackageCard
-                  bullets={pkg.bullets}
-                  heading={pkg.heading}
-                  price={pkg.price}
-                  period={pkg.period}
-                  productId={
-                    import.meta.env[pkg.envKey] || `YOUR_${pkg.envKey}`
-                  }
+    <section aria-labelledby="hosts-title" class="mt-20 lg:mt-24">
+      <h2 class="section-title ep-reveal" id="hosts-title">The two of us</h2>
+      <ul
+        class="m-0 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2"
+      >
+        {
+          hostProfiles.map((host) => (
+            <li class="ab-host ep-reveal grid grid-rows-[auto_auto_auto_1fr_auto] overflow-clip rounded-card bg-(--ab-ground) pb-6">
+              <div
+                class="ab-host-photo relative aspect-[4/3]"
+                data-props-for="img-color"
+                data-props-to=".ab-host"
+              >
+                <Image
+                  alt={`${host.name} on stage at CascadiaJS 2026`}
+                  class="h-full w-full object-cover"
+                  sizes="(min-width: 1024px) 26rem, 100vw"
+                  src={hostPhotos[host.handle]}
+                  widths={[480, 768, 1080]}
                 />
               </div>
-            ))
-          }
-        </div>
-      </section>
+              <div class="@container relative mx-6 -mt-10">
+                <h3
+                  class={`${display} text-[min(2.5rem,100cqi/8.5)] text-ink`}
+                >
+                  {host.name}
+                </h3>
+              </div>
+              <p class="mx-6 mt-3 mb-0 text-sm leading-4.5 font-medium text-muted tabular-nums">
+                {host.role} · {host.followers} on X
+              </p>
+              <ul class="mx-6 mt-4 mb-0 grid list-none content-start gap-2 p-0">
+                {host.creds.map((cred) => (
+                  <li class="flex gap-2.5 text-text">
+                    <span
+                      aria-hidden="true"
+                      class="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-line-strong"
+                    />
+                    {cred}
+                  </li>
+                ))}
+              </ul>
+              <div class="mx-6 mt-5">
+                <a
+                  class="ep-pill"
+                  href={host.url}
+                  rel="noopener"
+                  target="_blank"
+                >
+                  <XIcon size={16} />@{host.handle}
+                </a>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
 
-      <section class="cta relative mt-16 overflow-hidden rounded-2xl">
-        <Image
-          class="cta-img absolute inset-0 h-full w-full object-cover"
-          src={widePhoto}
-          alt="Robbie and Adam at the CascadiaJS podium in a grand hall"
-          widths={[640, 960, 1440]}
-          sizes="(min-width: 1024px) 44rem, 100vw"
-        />
-        <div
-          class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/55 to-black/45"
-        >
-        </div>
-        <div class="relative p-8 py-16 lg:p-12">
-          <div class="cta-clip">
-            <p
-              class="cta-rise max-w-xl text-2xl font-bold text-balance text-white lg:text-3xl"
-            >
-              Or… maybe you have an idea?
-            </p>
-          </div>
-          <div class="cta-clip mt-3">
-            <p class="cta-rise d1 max-w-xl text-lg text-white/85">
-              The weird ones are usually our favorites.
-            </p>
-          </div>
-          <div class="cta-clip mt-7">
-            <a class="btn cta-rise d2 inline-flex w-fit" href="/contact">
-              <span
-                class="text-light-text-heading rounded-full bg-white px-8 py-3 text-center text-sm"
+    <section aria-labelledby="reach-title" class="mt-20 lg:mt-24">
+      <h2 class="section-title ep-reveal" id="reach-title">
+        And the numbers the wall didn't fit
+      </h2>
+      <dl class="m-0 border-t border-line">
+        {
+          reach.map((stat) => (
+            <div class="ep-reveal grid gap-x-8 gap-y-1 border-b border-line py-5 sm:grid-cols-[11rem_1fr] sm:items-baseline">
+              <dt class="sr-only">{stat.label}</dt>
+              <dd
+                class={`${display} text-[clamp(2.25rem,1.8rem+1.6vw,3rem)] text-ink tabular-nums`}
               >
-                Start the conversation
-              </span>
-            </a>
-          </div>
-          <p class="mt-10 text-sm font-semibold text-white/70">
-            — Robbie &amp; Adam, Whiskey Web and Whatnot
-          </p>
-        </div>
-      </section>
+                {stat.value}
+              </dd>
+              <dd class="m-0">
+                <span class="block text-lg font-demibold text-ink">
+                  {stat.label}
+                </span>
+                <span class="block text-md text-muted tabular-nums">
+                  {stat.detail}
+                </span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section aria-labelledby="case-title" class="mt-20 lg:mt-24">
+      <h2 class="section-title ep-reveal" id="case-title">
+        Proof it works: Warp's 90 days
+      </h2>
+      <p class="ep-reveal mt-0 mb-6 max-w-lead text-lg leading-relaxed text-text">
+        A host-read campaign across audio, video, and social — still converting
+        long after the episodes aired.
+      </p>
+      <CaseStudyVideo class="ep-reveal" />
+      <a class="button-secondary mt-6" href="/sponsors/warp">
+        See Warp's 90-day results
+        <ArrowRightIcon size={18} />
+      </a>
+    </section>
+
+    <section aria-labelledby="partners-title" class="mt-20 lg:mt-24">
+      <h2 class="section-title ep-reveal" id="partners-title">
+        Brands that have been on the wall
+      </h2>
+      <ul
+        class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))] gap-3 p-0"
+      >
+        {
+          partners.map((partner) => (
+            <li class="gr-partner ep-reveal grid">
+              <PartnerCard partner={partner} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <div class="gr-float" data-float>
+      <a class="button-primary" data-to-packages href="#packages">
+        Packages from {lowestPrice}
+        <ArrowDownIcon size={18} />
+      </a>
     </div>
+
+    <section
+      aria-labelledby="packages-title"
+      class="mt-20 scroll-mt-24 lg:mt-24"
+      id="packages"
+    >
+      <h2 class="section-title ep-reveal" id="packages-title">
+        Pick your barrel
+      </h2>
+      <p class="ep-reveal mt-0 mb-6 max-w-lead text-lg leading-relaxed text-text">
+        Self-serve checkout. Host-read, baked in, evergreen.
+      </p>
+      <ul
+        class="gr-packages m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-x-4 gap-y-6 p-0"
+      >
+        {
+          adPackages.map((pkg) => (
+            <li class="ep-reveal grid">
+              <AdPackageCard
+                bullets={pkg.bullets}
+                heading={pkg.heading}
+                period={pkg.period}
+                price={pkg.price}
+                productId={import.meta.env[pkg.envKey] || `YOUR_${pkg.envKey}`}
+              />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section
+      aria-labelledby="idea-title"
+      class="gr-close ep-reveal relative isolate mt-20 overflow-clip rounded-card bg-media-ground lg:mt-24"
+    >
+      <Image
+        alt="Robbie and Adam at the CascadiaJS podium in a grand hall"
+        class="absolute inset-0 -z-10 h-full w-full object-cover"
+        sizes="(min-width: 1024px) 60rem, 100vw"
+        src={widePhoto}
+        widths={[640, 960, 1440]}
+      />
+      <div class="gr-scrim absolute inset-0 -z-10" aria-hidden="true"></div>
+      <div class="px-6 pt-24 pb-8 sm:px-10 lg:pt-40 lg:pb-12">
+        <h2
+          class={`${display} max-w-headline text-[clamp(2rem,1.2rem+3vw,3.5rem)] text-on-media`}
+          id="idea-title"
+        >
+          Or… maybe you have an idea?
+        </h2>
+        <p class="mt-4 mb-0 max-w-lead text-xl text-on-media">
+          The weird ones are usually our favorites.
+        </p>
+        <a class="button-primary gr-on-media mt-7" href="/contact">
+          Start the conversation
+        </a>
+        <p class="mt-10 mb-0 text-sm font-demibold text-on-media">
+          Robbie &amp; Adam, Whiskey Web and Whatnot
+        </p>
+      </div>
+    </section>
   </div>
 </Layout>
 
-<style is:global>
-  /* Browser surfaces belong to the page too. */
-  .wall-motion ::selection {
-    background: light-dark(#8a63ff, #42c8f3);
-    color: light-dark(#fff, #0b0b12);
-  }
-
-  .wall-motion :focus-visible {
-    outline: 2px solid light-dark(#8a63ff, #42c8f3);
-    outline-offset: 3px;
-  }
-
-  /* The wrapper carries the lift; the card only warms its border. */
-  .wall-motion .x-post-card:hover {
-    translate: none;
-  }
-</style>
-
 <style>
-  /* ---------- The wall: pinned on load, layered on scroll ---------- */
+  /* ---------- The wall: the archive's tile grammar ---------- */
 
-  .scrap {
-    position: relative;
-    transition:
-      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  .gr-wall {
+    container: gr-wall / inline-size;
   }
 
-  .scrap:hover,
-  .scrap:active {
-    z-index: 10;
-    transform: translateY(-4px);
-    box-shadow: 0 20px 40px -18px rgb(0 0 0 / 0.45);
-  }
+  .gr-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 
-  figure.scrap > :global(img) {
-    transition: scale 900ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  figure.scrap:hover > :global(img) {
-    scale: 1.04;
-  }
-
-  .scrap,
-  .claim-plate {
-    animation: wm-pin-in 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    animation-delay: calc(var(--i, 0) * 45ms);
-  }
-
-  @keyframes wm-pin-in {
-    from {
-      opacity: 0;
-      transform: translateY(12px) scale(0.96);
-      filter: blur(8px);
+    > li {
+      grid-column: span 2;
     }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      filter: blur(0);
+
+    /* Photos that fill their row need a shape of their own when stacked. */
+    .gr-fills .gr-art {
+      aspect-ratio: 4 / 3;
     }
   }
 
-  .scrap-caption {
-    position: absolute;
-    right: 0.5rem;
-    bottom: 0.5rem;
-    left: 0.5rem;
-    border-radius: 0.5rem;
-    background: rgb(0 0 0 / 0.65);
-    padding: 0.375rem 0.625rem;
-    font-size: 0.75rem;
-    line-height: 1.3;
-    color: white;
-    transition:
-      translate 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-      background-color 0.35s;
-  }
+  @container gr-wall (min-width: 48rem) {
+    .gr-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
 
-  .scrap:hover .scrap-caption {
-    translate: 0 -2px;
-    background: rgb(0 0 0 / 0.8);
-  }
+      > li {
+        grid-column: span var(--span);
+      }
 
-  /* Claim: the words arrive after the plate lands. */
-  .w {
-    display: inline-block;
-    overflow: hidden;
-    vertical-align: top;
-  }
-
-  .wi {
-    display: inline-block;
-    animation: wm-word-up 600ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    animation-delay: calc(380ms + var(--w, 0) * 40ms);
-  }
-
-  @keyframes wm-word-up {
-    from {
-      transform: translateY(110%);
+      .gr-fills .gr-art {
+        aspect-ratio: auto;
+        min-height: 12rem;
+      }
     }
   }
 
-  .pass {
-    border-radius: 0.75rem;
-    border: 1px solid transparent;
-    background:
-      linear-gradient(
-          light-dark(white, var(--color-dark-background)),
-          light-dark(white, var(--color-dark-background))
-        )
-        padding-box,
-      linear-gradient(135deg, #d8ccff, #8a63ff) border-box;
-    padding: 1.25rem;
-  }
+  /* Art under the hairline (an inset ring above the picture), growing
+     from its centre under the pointer as the archive's tiles do. */
+  .gr-art {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px var(--hairline);
+      pointer-events: none;
+    }
 
-  @media (prefers-color-scheme: dark) {
-    .pass {
-      background:
-        linear-gradient(
-            var(--color-dark-background),
-            var(--color-dark-background)
-          )
-          padding-box,
-        linear-gradient(135deg, #42c8f3, #b6edff) border-box;
+    > :global(img) {
+      scale: var(--zoom, 1);
+      transition: scale 240ms ease;
     }
   }
 
-  .pass-value {
-    display: block;
-    font-size: 2.25rem;
-    line-height: 1.1;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
-    color: light-dark(var(--color-light-text-heading), white);
+  @media (hover: hover) {
+    .gr-tile:hover .gr-art > :global(img) {
+      scale: calc(var(--zoom, 1) * 1.06);
+    }
   }
 
-  .pass-label {
-    display: block;
-    margin-top: 0.375rem;
-    font-size: 0.875rem;
+  /* Media Glass over the picture, the same in both schemes. */
+  .gr-chip {
+    margin: 0;
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    background: var(--media-glass);
+    color: var(--on-media);
+    font-size: var(--text-2xs);
+    font-weight: var(--font-weight-demibold);
+    line-height: var(--leading-snug);
   }
 
-  /* ---------- The read: one motion per section ---------- */
-
-  .reach-row {
-    position: relative;
-  }
-
-  .reach-row::before {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
-    height: 1px;
-    background: light-dark(oklch(92.8% 0.006 264.5), var(--color-dark-border));
-    transform-origin: left;
-  }
-
-  /* Each wrapper spans a heading row and a body row of the package grid and
-     hands those rows down to the card, so headings and bodies line up across
-     a row and the card's price and button settle to a shared baseline. Without
-     subgrid the wrapper is still a grid, so the card stretches to full height. */
-  .pkg {
+  .gr-stat {
     display: grid;
-    grid-row: span 2;
+    max-width: calc(100% - 1.5rem);
+    padding: 0.625rem 0.875rem 0.75rem;
+    border-radius: var(--r-thumb);
+    background: var(--media-glass);
+    color: var(--on-media);
+  }
+
+  .gr-stat-value {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+    font-weight: var(--font-weight-extrabold);
+    font-stretch: 72%;
+    line-height: var(--leading-none);
+    font-variant-numeric: tabular-nums;
+    text-transform: uppercase;
+  }
+
+  .gr-stat-label {
+    margin-top: 0.25rem;
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-demibold);
+    line-height: var(--leading-snug);
+  }
+
+  /* A post's X mark turns to the gradient with the card's ring. */
+  @media (hover: hover) {
+    :global(.x-post):hover :global(.x-mark) {
+      --icon-a: var(--glow-a);
+      --icon-b: var(--glow-b);
+    }
+  }
+
+  /* An odd card out closes the partners as a full row, not a gap. */
+  .gr-partner:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  /* ---------- Packages: rows line up across a row of cards ---------- */
+
+  .gr-packages > li {
+    grid-row: span 3;
     grid-template-rows: subgrid;
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+
+    > :global(.package) {
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+    }
   }
 
-  .pkg > :global(div) {
-    grid-row: span 2;
-    grid-template-rows: subgrid;
-  }
+  /* ---------- The way to the packages, while you read ---------- */
 
-  .pkg:hover {
-    transform: translateY(-3px);
-  }
-
-  .pkg:hover :global(.btn) {
-    --complete: 100;
-  }
-
-  .cta {
-    view-timeline: --cta block;
-  }
-
-  .cta-clip {
-    overflow: hidden;
-    padding: 2px;
-    margin: -2px;
-  }
-
-  .cta-clip.mt-3 {
-    margin-top: calc(0.75rem - 2px);
-  }
-
-  .cta-clip.mt-7 {
-    margin-top: calc(1.75rem - 2px);
-  }
-
-  /* ---------- The pill: rides with the read, leaves at the packages ---------- */
-
-  .pill-dock {
+  /* Clear of every fixed layer at the bottom: the dock, and on phones the
+     tab bar under it. */
+  .gr-float {
     position: sticky;
-    bottom: 1.25rem;
+    bottom: calc(var(--dock-h) + var(--tabbar-h) + 1rem);
     z-index: 30;
+    display: flex;
+    justify-content: flex-end;
     height: 0;
-  }
+    margin-top: -1px;
 
-  /* Motion lives on a wrapper, never on the .btn itself: opacity or
-     translate would make the .btn a stacking context and paint its
-     gradient ::after over the whole button instead of just the ring. */
-  .pill-dock .pill {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    opacity: 0;
-    translate: 0 12px;
-    pointer-events: none;
-    transition:
-      opacity 0.3s,
-      translate 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .pill-dock .pill-btn {
-    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.4);
-  }
-
-  .pill-dock .pill.is-on,
-  .pill-dock .pill:focus-within {
-    opacity: 1;
-    translate: 0 0;
-    pointer-events: auto;
-  }
-
-  /* ---------- Scroll-driven, with the default state visible ---------- */
-
-  @supports (animation-timeline: view()) {
-    .scrap,
-    .claim-plate {
-      animation:
-        wm-pin-in 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards,
-        wm-drift linear both;
-      animation-delay: calc(var(--i, 0) * 45ms), 0s;
-      animation-timeline: auto, view();
-      animation-range:
-        normal,
-        entry 0% exit 100%;
-    }
-
-    .cred {
-      animation: wm-rise linear both;
-      animation-timeline: view();
-      animation-range: cover 0% cover 14%;
-    }
-
-    .reach-row {
-      view-timeline: --row block;
-    }
-
-    .reach-row::before {
-      animation: wm-draw-line linear both;
-      animation-timeline: --row;
-      animation-range: entry 0% cover 35%;
-    }
-
-    :global(.plate) {
-      animation: wm-settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
-    }
-
-    .pkg {
-      animation: wm-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 40%;
-    }
-
-    .pkg:nth-child(even) {
-      animation-range: entry 12% entry 52%;
-    }
-
-    :global(.cta-img) {
-      animation: wm-kenburns linear both;
-      animation-timeline: --cta;
-      animation-range: entry 0% entry 100%;
-    }
-
-    .cta-rise {
-      animation: wm-mask-up linear both;
-      animation-timeline: --cta;
-      animation-range: entry 20% entry 75%;
-    }
-
-    .cta-rise.d1 {
-      animation-range: entry 30% entry 85%;
-    }
-
-    .cta-rise.d2 {
-      animation-range: entry 40% entry 95%;
-    }
-  }
-
-  @keyframes wm-drift {
-    from {
-      translate: 0 calc(var(--depth, 0.5) * 16px);
-    }
-    to {
-      translate: 0 calc(var(--depth, 0.5) * -16px);
-    }
-  }
-
-  @keyframes wm-rise {
-    from {
+    > a {
+      position: absolute;
+      bottom: 0;
+      box-shadow: var(--shadow-float);
       opacity: 0;
-      translate: 0 18px;
+      translate: 0 12px;
+      pointer-events: none;
+      transition:
+        opacity 300ms var(--ease-out),
+        translate 500ms var(--ease-out),
+        --fill-a 300ms var(--ease-out),
+        --fill-b 300ms var(--ease-out),
+        color 300ms var(--ease-out);
+    }
+
+    &[data-on] > a,
+    > a:focus-visible {
+      opacity: 1;
+      translate: 0 0;
+      pointer-events: auto;
     }
   }
 
-  @keyframes wm-draw-line {
-    from {
-      scale: 0 1;
+  @media (min-width: 1024px) {
+    .gr-float {
+      bottom: calc(var(--dock-h) + 1.5rem);
     }
   }
 
-  @keyframes wm-settle {
-    from {
-      opacity: 0.4;
-      scale: 0.94;
-    }
+  /* ---------- The close: a picture with the stage's dark over it ---------- */
+
+  .gr-scrim {
+    background: linear-gradient(
+      to top,
+      color-mix(in oklch, var(--media-shade) 88%, transparent) 20%,
+      color-mix(in oklch, var(--media-shade) 45%, transparent)
+    );
   }
 
-  @keyframes wm-kenburns {
-    from {
-      scale: 1.08;
-    }
+  /* A solid control on media: the light disc's colours, filling with the
+     gradient like every solid control. */
+  .gr-on-media {
+    --fill-a: var(--on-media);
+    --fill-b: var(--on-media);
+    color: var(--on-media-ink);
   }
-
-  @keyframes wm-mask-up {
-    from {
-      opacity: 0;
-      translate: 0 110%;
-    }
-  }
-
-  /* ---------- Reduced motion: the state, without the travel ---------- */
 
   @media (prefers-reduced-motion: reduce) {
-    .scrap,
-    .claim-plate,
-    .wi,
-    .cred,
-    .reach-row::before,
-    :global(.plate),
-    .pkg,
-    :global(.cta-img),
-    .cta-rise {
-      animation: none;
+    .gr-art > :global(img) {
+      transition: none;
     }
 
-    .scrap,
-    .scrap:hover,
-    .pkg:hover {
-      transform: none;
-    }
-
-    figure.scrap:hover > :global(img) {
-      scale: 1;
-    }
-
-    .scrap:hover .scrap-caption {
+    .gr-float > a {
       translate: none;
-    }
-
-    .pill-dock .pill {
-      translate: none;
-      transition: opacity 0.2s;
     }
   }
 </style>
@@ -910,48 +633,13 @@ const claim = 'This is what sponsoring us actually looks like.'.split(' ');
   const reduced = () =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const easeOutQuart = (x: number) => 1 - Math.pow(1 - x, 4);
-
-  const countUp = (el: HTMLElement) => {
-    const target = parseFloat(el.dataset.count || '0');
-    const decimals = parseInt(el.dataset.decimals || '0', 10);
-    const suffix = el.dataset.suffix || '';
-    const duration = 1400;
-    const start = performance.now();
-
-    const tick = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1);
-      el.textContent =
-        (easeOutQuart(progress) * target).toFixed(decimals) + suffix;
-      if (progress < 1) requestAnimationFrame(tick);
-    };
-
-    requestAnimationFrame(tick);
-  };
-
   const init = () => {
-    const root = document.querySelector<HTMLElement>('[data-wall-motion]');
+    const root = document.querySelector<HTMLElement>('[data-green-room]');
     if (!root || root.dataset.ready) return;
-    root.dataset.ready = 'true';
+    root.dataset.ready = '';
 
-    // Numbers count up when they are read, not before.
-    if (!reduced()) {
-      const counter = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            countUp(entry.target as HTMLElement);
-            counter.unobserve(entry.target);
-          });
-        },
-        { threshold: 0.5 }
-      );
-      root
-        .querySelectorAll<HTMLElement>('[data-count]')
-        .forEach((el) => counter.observe(el));
-    }
-
-    // The case-study video only plays while it is on screen.
+    // The case-study reel plays only while it is on screen, and stays paused
+    // once the visitor pauses it.
     const video = root.querySelector<HTMLVideoElement>(
       'video[data-sponsor-autoplay]'
     );
@@ -981,31 +669,31 @@ const claim = 'This is what sponsoring us actually looks like.'.split(' ');
       ).observe(video);
     }
 
-    // The pill shows once the wall is behind you and hides at the packages.
-    const pill = root.querySelector<HTMLElement>('[data-pill]');
-    // Watch the claim plate, not the whole wall: the pill stands in for the
-    // plate's own "See the packages" button once that has scrolled away.
-    const hero = root.querySelector<HTMLElement>('.claim-plate');
+    // The floating way to the packages stands in for the opening's own
+    // button once that has scrolled away, and leaves at the packages.
+    const float = root.querySelector<HTMLElement>('[data-float]');
+    const opening = root.querySelector<HTMLElement>('[data-to-packages]');
     const packages = root.querySelector<HTMLElement>('#packages');
-    if (pill && hero && packages) {
-      let wallBehind = false;
-      let packagesInView = false;
+    if (float && opening && packages) {
+      let openingGone = false;
+      let atPackages = false;
       const update = () =>
-        pill.classList.toggle('is-on', wallBehind && !packagesInView);
+        float.toggleAttribute('data-on', openingGone && !atPackages);
       new IntersectionObserver(([entry]) => {
-        wallBehind =
+        openingGone =
           !entry.isIntersecting && entry.boundingClientRect.bottom < 0;
         update();
-      }).observe(hero);
+      }).observe(opening);
       new IntersectionObserver(([entry]) => {
-        packagesInView = entry.isIntersecting;
+        atPackages =
+          entry.isIntersecting || entry.boundingClientRect.top < 0;
         update();
       }).observe(packages);
     }
 
-    // Jumping to the packages is a scroll, not a cut.
+    // Going to the packages is a scroll, not a cut.
     root
-      .querySelectorAll<HTMLAnchorElement>('a[href="#packages"]')
+      .querySelectorAll<HTMLAnchorElement>('[data-to-packages]')
       .forEach((link) => {
         link.addEventListener('click', (event) => {
           if (!packages) return;
