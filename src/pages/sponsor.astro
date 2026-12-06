@@ -43,22 +43,22 @@ const sponsorLogos = import.meta.glob('/src/img/sponsors/*.svg', {
 ---
 
 <Layout title="Sponsor">
-  <div class="relative z-10 mb-2 px-8 pb-8 lg:px-18 lg:pb-16">
+  <div class="relative z-10 pb-8 lg:pb-16">
     <h1
-      class="text-light-text-heading mb-4 text-2xl font-bold text-balance lg:mb-6 lg:text-5xl dark:text-white"
+      class="text-ink tracking-snug m-0 mb-6 font-display text-[clamp(2.25rem,1.4rem+3vw,4rem)] leading-none font-extrabold text-balance uppercase [font-stretch:72%]"
     >
       {title} is a <a
         href="https://www.buzzsprout.com/stats#:~:text=Top%2010%25,441"
-        class="text-black underline dark:text-white">top 10% podcast</a
+        class="text-ink underline">top 10% podcast</a
       >
     </h1>
 
-    <p class="mb-5 text-xl font-semibold text-balance lg:text-2xl">
+    <p class="text-ink mb-5 text-2xl font-semibold text-balance">
       Sponsorships provide multi-channel exposure across Audio, Video, and
       Social Media.
     </p>
 
-    <p class="mb-5 text-pretty">
+    <p class="max-w-lead text-text mb-5 text-pretty">
       We blend technical depth with premium lifestyle content, covering web
       development, software architecture, and fine whiskey. Our audience is a
       bunch of tech nerds; <strong
@@ -67,13 +67,13 @@ const sponsorLogos = import.meta.glob('/src/img/sponsors/*.svg', {
       >.
     </p>
 
-    <p class="mb-5">
+    <p class="max-w-lead text-text mb-5">
       We're offering shared access to a {currentYear} tech audience through all the
       most popular channels.
     </p>
 
     <section id="sponsors" class="mt-12 lg:mt-16">
-      <h2 class="section-heading">Currently sponsored by</h2>
+      <h2 class="section-title">Currently sponsored by</h2>
 
       <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {
@@ -82,14 +82,14 @@ const sponsorLogos = import.meta.glob('/src/img/sponsors/*.svg', {
               href={sponsor.url}
               target="_blank"
               rel="noopener"
-              class="dark:border-dark-border flex items-center gap-4 rounded-xl border border-gray-200 p-5 transition-colors hover:border-[#8A63FF]/40 dark:hover:border-[#42C8F3]/40"
+              class="collection-card flex items-center gap-4 rounded-card bg-surface p-5 no-underline"
             >
-              <span class="h-14 w-14 shrink-0 [&>svg]:h-full [&>svg]:w-full">
+              <span class="text-ink h-14 w-14 shrink-0 [&>svg]:h-full [&>svg]:w-full">
                 <Fragment
                   set:html={sponsorLogos[`/src/img/sponsors/${sponsor.img}`]()}
                 />
               </span>
-              <span class="text-light-text-heading text-xl font-bold dark:text-white">
+              <span class="text-ink text-2xl font-bold">
                 {sponsor.name}
               </span>
             </a>
@@ -97,7 +97,7 @@ const sponsorLogos = import.meta.glob('/src/img/sponsors/*.svg', {
         }
       </div>
 
-      <h3 class="section-heading mt-10">Past partners</h3>
+      <h3 class="section-title mt-10!">Past partners</h3>
 
       <ul class="mt-6 flex flex-wrap gap-x-8 gap-y-6">
         {
@@ -107,7 +107,7 @@ const sponsorLogos = import.meta.glob('/src/img/sponsors/*.svg', {
                 href={sponsor.url}
                 target="_blank"
                 rel="noopener"
-                class="text-light-text-heading flex items-center gap-3 font-semibold opacity-80 transition-opacity hover:opacity-100 dark:text-white"
+                class="text-ink flex items-center gap-3 font-semibold no-underline opacity-80 transition-opacity hover:opacity-100"
               >
                 <span class="h-9 w-9 shrink-0 [&>svg]:h-full [&>svg]:w-full">
                   <Fragment
@@ -125,7 +125,7 @@ const sponsorLogos = import.meta.glob('/src/img/sponsors/*.svg', {
     </section>
 
     <h2
-      class="text-light-text-heading mt-16 mb-4 text-2xl font-bold lg:mt-20 lg:mb-6 lg:text-5xl dark:text-white"
+      class="section-title mt-16! lg:mt-20!"
     >
       Reach
     </h2>
@@ -133,33 +133,33 @@ const sponsorLogos = import.meta.glob('/src/img/sponsors/*.svg', {
     <div class="mt-10 grid grid-cols-1 lg:grid-cols-2">
       <figure>
         <span
-          class="text-light-text-heading text-6xl font-bold tabular-nums dark:text-white"
+          class="text-ink font-display text-[3.75rem] leading-none font-extrabold tabular-nums [font-stretch:72%]"
         >
           <span data-count-up-target="100">0</span>K+
         </span>
 
-        <figcaption class="mt-2 font-bold">Monthly Impressions</figcaption>
+        <figcaption class="text-text mt-2 font-bold">Monthly Impressions</figcaption>
       </figure>
 
       <figure>
         <span
-          class="text-light-text-heading text-6xl font-bold tabular-nums dark:text-white"
+          class="text-ink font-display text-[3.75rem] leading-none font-extrabold tabular-nums [font-stretch:72%]"
         >
           <span data-count-up-target="3">0</span>-<span
             data-count-up-target="10">0</span
           >K
         </span>
 
-        <figcaption class="mt-2 font-bold">
+        <figcaption class="text-text mt-2 font-bold">
           Monthly Downloads Per Episode
         </figcaption>
       </figure>
     </div>
 
-    <h3 class="section-heading mt-8 lg:mt-18">Top Listeners By Location</h3>
+    <h3 class="section-title mt-10! lg:mt-16!">Top Listeners By Location</h3>
 
     <div
-      class="text-light-text-heading dark:border-dark-border mb-8 grid grid-cols-[minmax(0,max-content)_1fr_minmax(0,max-content)] gap-x-4 gap-y-12 border-b py-6 dark:text-white"
+      class="text-ink border-line mb-8 grid grid-cols-[minmax(0,max-content)_1fr_minmax(0,max-content)] gap-x-4 gap-y-12 border-b py-6"
     >
       {
         countries.map((country) => (
@@ -176,9 +176,9 @@ const sponsorLogos = import.meta.glob('/src/img/sponsors/*.svg', {
             </div>
 
             <div class="relative flex items-center">
-              <div class="absolute z-0 h-1 w-full rounded-lg bg-gray-200 outline-hidden dark:bg-gray-700" />
+              <div class="absolute z-0 h-1 w-full rounded-lg bg-line outline-hidden" />
               <div
-                class="absolute z-10 h-1 rounded-lg bg-linear-to-r from-[#D8CCFF] to-[#8A63FF] transition-all duration-1000 ease-out dark:from-[#42C8F3] dark:to-[#B6EDFF]"
+                class="absolute z-10 h-1 rounded-lg bg-linear-to-r from-glow-a to-glow-b transition-all duration-1000 ease-out"
                 style="width: 0%"
                 data-progress-bar
                 data-width={country.percentage}
@@ -195,27 +195,27 @@ const sponsorLogos = import.meta.glob('/src/img/sponsors/*.svg', {
 
     <div
       id="spotlight-card"
-      class="group relative my-15 overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 p-8 transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl lg:my-25 lg:p-12 dark:border-gray-800 dark:bg-[#050505]"
+      class="group relative my-15 overflow-hidden rounded-card bg-surface p-8 transition-all duration-500 hover:-translate-y-1 hover:shadow-(--shadow-float) lg:my-25 lg:p-12"
     >
       <!-- Spotlight Overlay -->
       <div
         class="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style="background: radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), rgba(139, 92, 246, 0.15), transparent 40%);"
+        style="background: radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), color-mix(in oklch, var(--accent) 15%, transparent), transparent 40%);"
       >
       </div>
 
       <div class="relative z-10">
         <p
-          class="mb-4 text-2xl leading-tight font-bold text-balance text-gray-900 lg:text-3xl dark:text-white"
+          class="mb-4 text-2xl leading-tight font-bold text-balance text-ink lg:text-3xl"
         >
           A 3-month partnership delivers{' '}
           <span
-            class="bg-gradient-to-r from-[#8A63FF] to-[#3707ac] bg-clip-text text-transparent dark:from-[#42C8F3] dark:to-[#B6EDFF]"
+            class="bg-linear-to-r from-glow-a to-glow-b bg-clip-text text-transparent"
           >
             300,000+ targeted impressions.
           </span>
         </p>
-        <p class="mb-6 text-lg text-gray-700 lg:text-xl dark:text-gray-300">
+        <p class="text-text mb-6 text-2xl">
           Unlike ephemeral ads, our host-read sponsorships are baked into the
           content, providing <strong>evergreen value</strong> that continues to drive
           awareness and conversions long after the episode airs.
@@ -224,16 +224,16 @@ const sponsorLogos = import.meta.glob('/src/img/sponsors/*.svg', {
     </div>
 
     <section class="mb-15 lg:mb-25">
-      <p class="section-heading">Case Study</p>
+      <p class="section-title">Case Study</p>
 
       <h2
-        class="text-light-text-heading mt-2 mb-4 text-2xl leading-tight font-bold text-balance lg:mb-5 lg:text-4xl dark:text-white"
+        class="text-ink mt-2 mb-4 text-3xl leading-tight font-bold text-balance lg:mb-5 lg:text-[2.25rem]"
       >
         Warp ran 90 days with us. Hear what it sounded like.
       </h2>
 
       <p
-        class="mb-8 max-w-2xl text-lg text-pretty text-gray-600 lg:mb-10 dark:text-gray-400"
+        class="max-w-lead text-text mb-8 text-lg text-pretty lg:mb-10"
       >
         A host-read campaign, baked into the feed, surfaced across audio, video,
         and social.
@@ -241,11 +241,11 @@ const sponsorLogos = import.meta.glob('/src/img/sponsors/*.svg', {
 
       <figure
         id="case-study-video"
-        class="group relative overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-[#050505]"
+        class="group relative overflow-hidden rounded-card bg-media-ground"
       >
         <div
           class="pointer-events-none absolute inset-0 z-10 opacity-60 transition-opacity duration-500 group-hover:opacity-0"
-          style="background: radial-gradient(120% 80% at 50% 0%, transparent 40%, rgba(138, 99, 255, 0.18) 100%);"
+          style="background: radial-gradient(120% 80% at 50% 0%, transparent 40%, color-mix(in oklch, var(--accent) 18%, transparent) 100%);"
         >
         </div>
 
@@ -264,7 +264,7 @@ const sponsorLogos = import.meta.glob('/src/img/sponsors/*.svg', {
 
       <a
         href="/sponsors/warp"
-        class="group text-light-text-heading mt-6 inline-flex items-center gap-3 text-lg font-semibold lg:mt-8 lg:text-xl dark:text-white"
+        class="group text-ink mt-6 inline-flex items-center gap-3 text-lg font-semibold no-underline lg:mt-8 lg:text-xl"
       >
         See Warp's 90-day results
         <span
@@ -346,36 +346,36 @@ const sponsorLogos = import.meta.glob('/src/img/sponsors/*.svg', {
     </div>
 
     <div class="mt-20 mb-12 lg:mt-32">
-      <p class="text-2xl text-gray-600 lg:text-3xl dark:text-gray-400">
+      <p class="text-muted text-3xl">
         Or… maybe you have an idea?
       </p>
 
       <p
-        class="mb-12 text-lg leading-relaxed text-balance lg:text-xl dark:text-gray-100"
+        class="text-text mb-12 text-xl leading-relaxed text-balance"
       >
         We're down to <a href="/contact">chat</a> about it.
       </p>
 
-      <p class="text-light-text-heading text-md font-semibold dark:text-white">
+      <p class="text-ink text-md font-semibold">
         Whiskey Web and Whatnot,
       </p>
-      <p class="group text-lg font-medium text-gray-400 dark:text-gray-500">
+      <p class="group text-muted text-lg font-medium">
         <span
-          class="inline-block cursor-pointer bg-gradient-to-r from-[var(--color-light-text-heading)] to-[var(--color-light-icon)] bg-clip-text text-transparent transition-all duration-300 group-hover:opacity-30 group-hover:blur-[2px] hover:scale-110 hover:!opacity-100 hover:!blur-none dark:from-[var(--color-dark-text-body)] dark:to-[var(--color-dark-icon)]"
+          class="inline-block cursor-pointer bg-gradient-to-r from-ink to-accent bg-clip-text text-transparent transition-all duration-300 group-hover:opacity-30 group-hover:blur-[2px] hover:scale-110 hover:!opacity-100 hover:!blur-none"
           >Chuck</span
         ><span
           class="transition-all duration-300 group-hover:opacity-30 group-hover:blur-[2px]"
           >,</span
         >
         <span
-          class="inline-block cursor-pointer bg-gradient-to-r from-[var(--color-light-text-heading)] to-[var(--color-light-icon)] bg-clip-text text-transparent transition-all duration-300 group-hover:opacity-30 group-hover:blur-[2px] hover:scale-110 hover:!opacity-100 hover:!blur-none dark:from-[var(--color-dark-text-body)] dark:to-[var(--color-dark-icon)]"
+          class="inline-block cursor-pointer bg-gradient-to-r from-ink to-accent bg-clip-text text-transparent transition-all duration-300 group-hover:opacity-30 group-hover:blur-[2px] hover:scale-110 hover:!opacity-100 hover:!blur-none"
           >Robbie</span
         ><span
           class="transition-all duration-300 group-hover:opacity-30 group-hover:blur-[2px]"
           >, &</span
         >
         <span
-          class="inline-block cursor-pointer bg-gradient-to-r from-[var(--color-light-text-heading)] to-[var(--color-light-icon)] bg-clip-text text-transparent transition-all duration-300 group-hover:opacity-30 group-hover:blur-[2px] hover:scale-110 hover:!opacity-100 hover:!blur-none dark:from-[var(--color-dark-text-body)] dark:to-[var(--color-dark-icon)]"
+          class="inline-block cursor-pointer bg-gradient-to-r from-ink to-accent bg-clip-text text-transparent transition-all duration-300 group-hover:opacity-30 group-hover:blur-[2px] hover:scale-110 hover:!opacity-100 hover:!blur-none"
           >Adam</span
         >
       </p>

@@ -2,8 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   getRssTranscriptParagraphs,
-  getRssTranscriptText
+  getRssTranscriptText,
+  parseCues,
+  prefetchTranscripts
 } from 'starpod/src/lib/transcript';
+import { getRssCues } from 'starpod/src/lib/cues';
 import type { Episode } from 'starpod/src/lib/rss';
 
 // Each test uses a unique transcript URL because the module caches parsed
@@ -39,6 +42,7 @@ function mockFetch(response: {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe('getRssTranscriptParagraphs', () => {
@@ -124,6 +128,33 @@ describe('getRssTranscriptParagraphs', () => {
     // Short cues group into one paragraph tagged with the first cue's start.
     expect(paragraphs).toEqual([
       { start: 4.5, text: 'Hello there. Welcome to the show.' }
+    ]);
+  });
+
+  it('decodes the character references in cue text exactly once', async () => {
+    // WebVTT escapes &, < and > in cue text; the page escapes its text again
+    // when it renders, so leaving them encoded showed "Web &amp; Whatnot".
+    mockFetch({
+      body: [
+        'WEBVTT',
+        '',
+        '1',
+        '00:00:01.000 --> 00:00:03.000',
+        'Whiskey, Web &amp; Whatnot: &lt;b&gt; isn&#39;t &quot;bold&quot; &gt; 1',
+        '',
+        '2',
+        '00:00:03.000 --> 00:00:05.000',
+        'Written &amp;lt; once &#x26; done'
+      ].join('\n')
+    });
+    const paragraphs = await getRssTranscriptParagraphs(
+      makeEpisode({ transcriptType: 'text/vtt' })
+    );
+    expect(paragraphs).toEqual([
+      {
+        start: 1,
+        text: 'Whiskey, Web & Whatnot: <b> isn\'t "bold" > 1 Written &lt; once & done'
+      }
     ]);
   });
 
@@ -233,9 +264,189 @@ describe('getRssTranscriptText', () => {
     expect(text).toBe('First paragraph.\n\nSecond paragraph.');
   });
 
+  it('escapes decoded cue text, so the markdown carries no HTML', async () => {
+    mockFetch({
+      body: 'WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nUse &lt;img src=x onerror=alert(1)&gt; &amp; see',
+      contentType: 'text/vtt'
+    });
+
+    expect(await getRssTranscriptText(makeEpisode({ transcriptType: 'text/vtt' }))).toBe(
+      'Use &lt;img src=x onerror=alert(1)&gt; &amp; see'
+    );
+  });
+
   it('returns null when there is no usable transcript', async () => {
     const episode = makeEpisode({ transcriptUrl: undefined });
 
     expect(await getRssTranscriptText(episode)).toBeNull();
+  });
+});
+
+describe('shared transcript download', () => {
+  it('reads the Podcast Namespace startTime/body fields', async () => {
+    mockFetch({
+      body: JSON.stringify({
+        segments: [{ startTime: 1.5, body: 'Hello from the spec.', speaker: 'Alice' }]
+      })
+    });
+
+    expect(await getRssTranscriptParagraphs(makeEpisode())).toEqual([
+      { start: 1.5, text: 'Hello from the spec.' }
+    ]);
+  });
+
+  it('downloads once for both the page transcript and the live lines', async () => {
+    const fetchMock = mockFetch({
+      body: JSON.stringify({ segments: [{ start: 0, text: 'Hi there.', speaker: 'Al' }] })
+    });
+    const episode = makeEpisode();
+
+    await getRssTranscriptParagraphs(episode);
+    expect(await getRssCues(episode)).toEqual([{ s: 0, t: 'Hi there.', v: 0, n: 'Al' }]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('treats a downloaded but unusable JSON body as no transcript', async () => {
+    mockFetch({ body: 'null' });
+    expect(await getRssTranscriptParagraphs(makeEpisode())).toBeNull();
+  });
+
+  it('retries a transcript whose download failed', async () => {
+    const episode = makeEpisode();
+    mockFetch({ ok: false });
+    expect(await getRssTranscriptParagraphs(episode)).toBeNull();
+
+    mockFetch({ body: JSON.stringify({ segments: [{ start: 2, text: 'Back again.' }] }) });
+    expect(await getRssTranscriptParagraphs(episode)).toEqual([
+      { start: 2, text: 'Back again.' }
+    ]);
+  });
+});
+
+describe('prefetchTranscripts', () => {
+  function body(text: string) {
+    return JSON.stringify({ segments: [{ start: 0, text }] });
+  }
+
+  // A fetch that answers only when the test releases it, recording how many
+  // downloads are in flight at once.
+  function gatedFetch() {
+    const waiting: Array<() => void> = [];
+    let inFlight = 0;
+    let peak = 0;
+    const fetchMock = vi.fn(async (url: string) => {
+      inFlight += 1;
+      peak = Math.max(peak, inFlight);
+      await new Promise<void>((resolve) => waiting.push(resolve));
+      inFlight -= 1;
+      return {
+        ok: true,
+        text: async () => body(url),
+        headers: { get: () => 'application/json' }
+      };
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+    return {
+      fetchMock,
+      peak: () => peak,
+      async releaseAll() {
+        while (waiting.length) {
+          waiting.splice(0).forEach((resolve) => resolve());
+          await flush();
+        }
+      }
+    };
+  }
+
+  it('downloads each transcript once, and pages then read it without fetching', async () => {
+    vi.stubEnv('DEV', false);
+    const fetchMock = mockFetch({ body: body('Prefetched.') });
+    const episode = makeEpisode();
+
+    prefetchTranscripts([episode, episode]);
+    expect(await getRssTranscriptParagraphs(episode)).toEqual([
+      { start: 0, text: 'Prefetched.' }
+    ]);
+    expect(await getRssCues(episode)).toEqual([{ s: 0, t: 'Prefetched.' }]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps at most 8 downloads in flight, across every route that asks', async () => {
+    vi.stubEnv('DEV', false);
+    const gate = gatedFetch();
+    const episodes = Array.from({ length: 20 }, () => makeEpisode());
+
+    prefetchTranscripts(episodes.slice(0, 12));
+    prefetchTranscripts(episodes);
+    await gate.releaseAll();
+
+    expect(gate.peak()).toBe(8);
+    expect(gate.fetchMock).toHaveBeenCalledTimes(20);
+    expect(new Set(gate.fetchMock.mock.calls.map(([url]) => url)).size).toBe(20);
+  });
+
+  it('does not remember a failed download, so the page retries it', async () => {
+    vi.stubEnv('DEV', false);
+    const episode = makeEpisode();
+    mockFetch({ ok: false });
+    prefetchTranscripts([episode]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const retry = mockFetch({ body: body('Second try.') });
+    expect(await getRssTranscriptParagraphs(episode)).toEqual([
+      { start: 0, text: 'Second try.' }
+    ]);
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('downloads nothing ahead in dev', () => {
+    vi.stubEnv('DEV', true);
+    const fetchMock = mockFetch({ body: body('Unused.') });
+    prefetchTranscripts([makeEpisode()]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('parseCues', () => {
+  it('takes the speaker from a WebVTT voice span and drops every tag', () => {
+    expect(
+      parseCues(
+        'WEBVTT\n\n00:00:02.500 --> 00:00:04.000\n<v.loud Jev>It&#39;s <i>87%</i> &amp; rising</v>'
+      )
+    ).toEqual([{ start: 2.5, text: "It's 87% & rising", speaker: 'Jev' }]);
+  });
+
+  it('decodes the voice name too', () => {
+    expect(
+      parseCues('WEBVTT\n\n00:00:01.000 --> 00:00:02.000\n<v Tom &amp; Jerry>Hi</v>')
+    ).toEqual([{ start: 1, text: 'Hi', speaker: 'Tom & Jerry' }]);
+  });
+
+  it("strips only cue markup, keeping SRT's bare < and > as text", () => {
+    expect(
+      parseCues('1\n00:00:01,000 --> 00:00:02,000\nIf x < 5 and y > 3, then <i>stop</i>.')
+    ).toEqual([{ start: 1, text: 'If x < 5 and y > 3, then stop.' }]);
+    expect(
+      parseCues('WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nWord<00:00:01.500> by <c.yellow>word</c>')
+    ).toEqual([{ start: 1, text: 'Word by word' }]);
+    expect(
+      parseCues('1\n00:00:01,000 --> 00:00:02,000\n<font color="yellow">Hello</font>, <font face="serif">you</font>')
+    ).toEqual([{ start: 1, text: 'Hello, you' }]);
+    expect(
+      parseCues('1\n00:00:01,000 --> 00:00:02,000\n<I>Hello</I> <SPAN>there</SPAN><br>my<BR />friend')
+    ).toEqual([{ start: 1, text: 'Hello there my friend' }]);
+  });
+
+  it('decodes each reference once', () => {
+    expect(
+      parseCues('WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nShip it &amp; see &amp;lt;3')
+    ).toEqual([{ start: 1, text: 'Ship it & see &lt;3' }]);
+  });
+
+  it('never turns escaped text into a tag', () => {
+    expect(
+      parseCues('WEBVTT\n\n00:00:01.000 --> 00:00:02.000\n&lt;v Mallory&gt; hi')
+    ).toEqual([{ start: 1, text: '<v Mallory> hi' }]);
   });
 });

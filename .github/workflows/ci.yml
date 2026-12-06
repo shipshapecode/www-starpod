@@ -57,7 +57,9 @@ jobs:
 
   e2e:
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    # Playwright 1.60 can't install its browsers' system dependencies on
+    # ubuntu-latest (26.04) yet; upstream starpod pins its browser jobs too.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

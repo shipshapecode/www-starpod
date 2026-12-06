@@ -34,7 +34,8 @@ export default defineStarpodConfig({
   },
   rssFeed: 'https://rss.flightcast.com/w7bqgc792i30fd43a32uawx0.xml',
   links: [
-    { label: 'Store', href: 'https://whiskey.fund/' },
-    { label: 'Become a sponsor', href: '/sponsor' }
+    { label: 'Collections', href: '/collections' },
+    { label: 'Store', href: 'https://whiskey.fund/', icon: 'store' },
+    { label: 'Become a sponsor', href: '/sponsor', icon: 'sponsor' }
   ]
 });

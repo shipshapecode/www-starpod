@@ -1,4 +1,6 @@
 ---
+// The package's AdPackageCard with a Polar checkout link: the button opens
+// /api/checkout for the package's product rather than the contact page.
 export interface Props {
   bullets: Array<string>;
   heading: string;
@@ -7,51 +9,48 @@ export interface Props {
   period?: string;
 }
 
-const { bullets, heading, price, productId, period = 'per episode' } = Astro.props;
+const {
+  bullets,
+  heading,
+  price,
+  productId,
+  period = 'per episode'
+} = Astro.props;
 ---
 
-<div
-  class="dark:bg-dark-background relative z-10 mb-6 grid grid-rows-[auto_1fr] rounded-lg bg-white p-1"
->
+<div class="relative z-10 grid grid-rows-[auto_1fr] rounded-card bg-surface p-1">
   <h2
-    class="bg-light-card text-light-text-heading dark:bg-dark-card px-5 py-4 text-xl font-bold lg:py-6 dark:text-white"
+    class="m-0 rounded-tray bg-raised px-5 py-4 text-2xl font-bold text-ink lg:py-6"
   >
     {heading}
   </h2>
 
-  <ul class="flex flex-1 flex-col px-8">
-    {
-      bullets.map((bullet) => {
-        return (
-          <li class="dark:border-dark-border border-b py-6 text-balance">
+  <div class="flex flex-col px-5 sm:px-8">
+    <ul class="m-0 list-disc pl-5">
+      {
+        bullets.map((bullet) => (
+          <li class="border-b border-line py-6 text-balance text-text">
             {bullet}
           </li>
-        );
-      })
-    }
+        ))
+      }
+    </ul>
 
-    <h3
-      class="text-light-text-heading mt-8 mb-12 flex-1 content-end px-5 text-4xl font-bold tabular-nums dark:text-white"
+    <p
+      class="mt-8 mb-12 flex-1 content-end text-[2.25rem] leading-10 font-bold text-ink tabular-nums"
     >
       {price}
-      <span
-        class="text-light-text-body dark:text-dark-text-body text-3xl font-light"
-      >
-        /
-      </span>
-      <span class="text-light-text-body dark:text-dark-text-body text-lg">
-        {period}
-      </span>
-    </h3>
+      <span class="text-[1.875rem] leading-9 font-light text-text">/</span>
+      <span class="text-lg text-text">{period}</span>
+    </p>
 
-    <div class="flex w-full">
-      <a class="btn mb-8 w-full justify-center" href={`/api/checkout?products=${productId}`}>
-        <span
-          class="text-light-text-heading rounded-full px-8 py-3 text-center text-sm dark:text-white"
-        >
-          Become a sponsor
-        </span>
-      </a>
-    </div>
-  </ul>
+    <a
+      class="btn mb-6 w-full"
+      href={`/api/checkout?products=${productId}`}
+    >
+      <span class="rounded-full px-8 py-3 text-center text-md leading-5">
+        Become a sponsor
+      </span>
+    </a>
+  </div>
 </div>

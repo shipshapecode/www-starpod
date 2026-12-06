@@ -1,7 +1,10 @@
 ---
+import PageHeader from 'starpod/components/PageHeader';
 import Layout from 'starpod/layout';
 import { Schema } from 'astro-seo-schema';
 import EpisodeList from 'starpod/src/components/EpisodeList.astro';
+import { loadArchive } from 'starpod/src/components/explorer/archive';
+import 'starpod/src/styles/explorer.css';
 import { getComputedCollections } from '../../lib/collections';
 import { getAllEpisodes, getShowInfo } from 'starpod/rss';
 
@@ -22,6 +25,7 @@ const allEpisodes = await getAllEpisodes();
 const collectionEpisodes = allEpisodes
   .filter((episode) => collection.episodeSlugs.includes(episode.episodeSlug))
   .sort((a, b) => b.published - a.published);
+const archive = await loadArchive(collectionEpisodes, show);
 
 // Find current collection index for pagination
 const computedCollections = await getComputedCollections();
@@ -174,114 +178,83 @@ const dateRange =
       ]
     }}
   />
-  <div class="relative z-10 px-8 lg:px-18">
-    <h1 class="text-light-text-heading text-4xl font-bold dark:text-white">
-      {collection.title}
-    </h1>
+  <div class="relative z-10">
+    <PageHeader title={collection.title}>
+      {collection.subtitle && <p class="m-0">{collection.subtitle}</p>}
+    </PageHeader>
 
-    {collection.subtitle && (
-      <p class="mt-2 text-xl text-light-text-body dark:text-dark-text-body">
-        {collection.subtitle}
-      </p>
-    )}
-
-    {collection.description && (
-      <p class="mt-4 text-lg">{collection.description}</p>
-    )}
-
-    <div class="mt-6 flex flex-wrap items-center gap-4 text-sm">
-      <p class="font-medium text-cyan-600 dark:text-cyan-400">
-        {collectionEpisodes.length}{' '}
-        {collectionEpisodes.length === 1 ? 'Episode' : 'Episodes'}
-      </p>
-      {dateRange && (
-        <p class="text-light-text-body dark:text-dark-text-body">
-          {dateRange.oldest.toLocaleDateString('en-US', {
-            month: 'short',
-            year: 'numeric'
-          })}{' '}
-          —{' '}
-          {dateRange.newest.toLocaleDateString('en-US', {
-            month: 'short',
-            year: 'numeric'
-          })}
+    {
+      collection.description && (
+        <p class="max-w-lead mt-0 mb-4 text-lg text-text">
+          {collection.description}
         </p>
-      )}
-    </div>
+      )
+    }
 
-    {collectionEpisodes.length > 0 ? (
-      <>
-        <h2 class="text-light-text-heading mt-12 mb-8 text-2xl font-bold dark:text-white">
-          Episodes in This Collection
-        </h2>
-        <EpisodeList episodes={collectionEpisodes} show={show} />
-      </>
-    ) : (
-      <div class="mt-12">
+    <p class="mt-0 mb-12 flex flex-wrap gap-x-3 text-sm text-muted tabular-nums">
+      <span class="font-demibold text-accent-ink">
+        {collectionEpisodes.length}{' '}
+        {collectionEpisodes.length === 1 ? 'episode' : 'episodes'}
+      </span>
+      {
+        dateRange && (
+          <span>
+            {dateRange.oldest.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })} –{' '}
+            {dateRange.newest.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+          </span>
+        )
+      }
+    </p>
+
+    {
+      collectionEpisodes.length > 0 ? (
+        <EpisodeList
+          cards={archive.cards}
+          episodes={collectionEpisodes}
+          people={archive.people}
+          show={show}
+          years={archive.years}
+        />
+      ) : (
         <p class="text-lg">
           No episodes found in this collection. Please check the collection
           configuration.
         </p>
-      </div>
-    )}
+      )
+    }
 
-    {/* Pagination Navigation */}
-    {(prevCollection || nextCollection) && (
-      <div class="py-16 grid grid-cols-1 gap-6 md:grid-cols-2">
-        {prevCollection && (
-          <a
-            href={`/collections/${prevCollection.slug}`}
-            class="group relative grid overflow-hidden rounded-lg bg-light-card dark:bg-dark-card transition-transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-dark-background"
-            aria-label={`Previous collection: ${prevCollection.title}`}
-          >
-            <div
-              class="pointer-events-none absolute inset-0 rounded-lg opacity-30 dark:opacity-20"
-              style="background: radial-gradient(77% 77% at 50% 0%, rgba(237, 236, 252, 0.4) 0%, rgba(237, 236, 252, 0) 100%);"
-              aria-hidden="true"
-            ></div>
-            <div class="px-6 py-8">
-              <p class="text-sm font-medium text-cyan-600 dark:text-cyan-400 mb-2">
-                Previous
-              </p>
-              <h2 class="text-light-text-heading text-xl font-bold dark:text-white">
-                {prevCollection.title}
-              </h2>
-              {prevCollection.description && (
-                <p class="mt-2 text-sm text-light-text-body dark:text-dark-text-body">
-                  {prevCollection.description}
-                </p>
-              )}
-            </div>
-          </a>
-        )}
-
-        {nextCollection && (
-          <a
-            href={`/collections/${nextCollection.slug}`}
-            class="group relative grid overflow-hidden rounded-lg bg-light-card dark:bg-dark-card transition-transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-dark-background"
-            aria-label={`Next collection: ${nextCollection.title}`}
-          >
-            <div
-              class="pointer-events-none absolute inset-0 rounded-lg opacity-30 dark:opacity-20"
-              style="background: radial-gradient(77% 77% at 50% 0%, rgba(237, 236, 252, 0.4) 0%, rgba(237, 236, 252, 0) 100%);"
-              aria-hidden="true"
-            ></div>
-            <div class="px-6 py-8">
-              <p class="text-sm font-medium text-cyan-600 dark:text-cyan-400 mb-2">
-                Next
-              </p>
-              <h2 class="text-light-text-heading text-xl font-bold dark:text-white">
-                {nextCollection.title}
-              </h2>
-              {nextCollection.description && (
-                <p class="mt-2 text-sm text-light-text-body dark:text-dark-text-body">
-                  {nextCollection.description}
-                </p>
-              )}
-            </div>
-          </a>
-        )}
-      </div>
-    )}
+    {
+      (prevCollection || nextCollection) && (
+        <nav
+          aria-label="More collections"
+          class="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2"
+        >
+          {[
+            { label: 'Previous', item: prevCollection },
+            { label: 'Next', item: nextCollection }
+          ].map(({ label, item }) =>
+            item ? (
+              <a
+                aria-label={`${label} collection: ${item.title}`}
+                class={`collection-card ep-reveal block rounded-card bg-surface px-6 py-7 text-text no-underline ${label === 'Next' ? 'md:col-start-2 md:text-right' : ''}`}
+                href={`/collections/${item.slug}`}
+              >
+                <span class="text-sm font-demibold text-accent-ink">
+                  {label}
+                </span>
+                <span class="mt-1 block text-2xl leading-tight font-bold text-ink">
+                  {item.title}
+                </span>
+                {item.description && (
+                  <span class="mt-2 block text-sm leading-normal">
+                    {item.description}
+                  </span>
+                )}
+              </a>
+            ) : null
+          )}
+        </nav>
+      )
+    }
   </div>
 </Layout>
