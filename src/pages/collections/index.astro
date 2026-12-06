@@ -1,4 +1,5 @@
 ---
+import PageHeader from 'starpod/components/PageHeader';
 import Layout from 'starpod/layout';
 import { Schema } from 'astro-seo-schema';
 import { getComputedCollections } from '../../lib/collections';
@@ -140,73 +141,68 @@ const collectionUrls = collections.map((c) => `/collections/${c.slug}`);
       }
     ]
   })} />
-  <div class="relative z-10 px-8 lg:px-18">
-    <h1 class="text-light-text-heading text-4xl font-bold dark:text-white">
-      Podcast Collections
-    </h1>
+  <div class="relative z-10">
+    <PageHeader title="Collections">
+      <p class="m-0">
+        {collections.length} curated collections, {totalEpisodeCount} episodes
+        of {show.title}, sorted by topic: {collections
+          .slice(0, 3)
+          .map((c) => c.title)
+          .join(', ')}, and more.
+      </p>
+    </PageHeader>
 
-    <p class="mt-4 text-lg">
-      Explore {collections.length} curated collections featuring {totalEpisodeCount} episodes from {show.title}. Browse episodes organized by topic including {collections.slice(0, 3).map(c => c.title).join(', ')}, and more.
-    </p>
+    <h2 class="section-title">Browse by topic</h2>
 
-    <h2 class="text-light-text-heading mt-12 mb-8 text-2xl font-bold dark:text-white">
-      Browse by Topic
-    </h2>
-
-    <div class="collections-grid grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-      {collectionsWithEpisodes.map((collection) => (
-        <a
-          href={`/collections/${collection.slug}`}
-          class="group relative grid overflow-hidden rounded-lg bg-light-card dark:bg-dark-card transition-transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-dark-background"
-          style="grid-template-rows: subgrid; grid-row: auto / span 3;"
-          aria-label={`View ${collection.title} collection with ${collection.episodeSlugs.length} episodes`}
-        >
-          <div
-            class="pointer-events-none absolute inset-0 rounded-lg opacity-30 dark:opacity-20"
-            style="background: radial-gradient(77% 77% at 50% 0%, rgba(237, 236, 252, 0.4) 0%, rgba(237, 236, 252, 0) 100%);"
-            aria-hidden="true"
-          ></div>
-          <div
-            class="pointer-events-none absolute inset-0 rounded-lg opacity-0 dark:opacity-20"
-            style="background: radial-gradient(77% 77% at 50% 0%, rgba(88, 105, 132, 0.3) 0%, rgba(88, 105, 132, 0) 100%);"
-            aria-hidden="true"
-          ></div>
-          <div class="aspect-1 w-full overflow-hidden bg-gray-200 dark:bg-gray-800">
-{collection.imageGroupEpisodes.length > 0 ? (
-              <div class="grid h-full w-full grid-cols-2">
-                {collection.imageGroupEpisodes.map((episode) => (
-                  <img
-                    src={episode.episodeThumbnail ?? show.image}
-                    alt={`${episode.title} - ${show.title} episode`}
-                    class="h-full w-full object-cover transition-transform group-hover:scale-105"
-                    loading="lazy"
-                    width="200"
-                    height="200"
-                  />
-                ))}
+    <ul
+      class="collections-grid m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-6 p-0"
+    >
+      {
+        collectionsWithEpisodes.map((collection) => (
+          <li class="ep-reveal grid">
+            <a
+              aria-label={`${collection.title}: ${collection.episodeSlugs.length} episodes`}
+              class="collection-card group grid grid-rows-[auto_1fr_auto] overflow-clip rounded-card bg-surface p-1 text-text no-underline"
+              href={`/collections/${collection.slug}`}
+            >
+              <div class="aspect-square overflow-clip rounded-tray bg-raised">
+                {collection.imageGroupEpisodes.length > 0 ? (
+                  <div class="grid h-full w-full grid-cols-2">
+                    {collection.imageGroupEpisodes.map((episode) => (
+                      <img
+                        alt=""
+                        class="h-full w-full object-cover"
+                        height="200"
+                        loading="lazy"
+                        src={episode.episodeThumbnail ?? show.image}
+                        width="200"
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div class="grid h-full place-items-center text-sm text-muted">
+                    No episodes
+                  </div>
+                )}
               </div>
-            ) : (
-              <div class="flex h-full w-full items-center justify-center">
-                <span class="text-sm text-gray-500">No episodes</span>
+              <div class="px-4 pt-4">
+                <h3 class="m-0 text-2xl leading-tight font-bold text-ink">
+                  {collection.title}
+                </h3>
+                {collection.description && (
+                  <p class="mt-2 mb-0 text-sm leading-normal">
+                    {collection.description}
+                  </p>
+                )}
               </div>
-            )}
-          </div>
-          <div class="px-6">
-            <h2 class="text-light-text-heading text-xl font-bold dark:text-white">
-              {collection.title}
-            </h2>
-            {collection.description && (
-              <p class="mt-2 text-sm">{collection.description}</p>
-            )}
-          </div>
-          <div class="px-6 pb-6">
-            <p class="text-sm font-medium text-cyan-600 dark:text-cyan-400">
-              {collection.episodeSlugs.length}{' '}
-              {collection.episodeSlugs.length === 1 ? 'episode' : 'episodes'}
-            </p>
-          </div>
-        </a>
-      ))}
-    </div>
+              <p class="m-0 px-4 pt-3 pb-4 text-sm font-demibold text-accent-ink tabular-nums">
+                {collection.episodeSlugs.length}{' '}
+                {collection.episodeSlugs.length === 1 ? 'episode' : 'episodes'}
+              </p>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </Layout>

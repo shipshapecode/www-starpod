@@ -30,9 +30,6 @@ export default defineConfig({
   integrations: [
     starpod(starpodConfig, {
       database: true,
-      components: {
-        InfoCard: './src/components/InfoCard.astro'
-      },
       customCss: ['./src/styles/custom.css']
     })
   ],

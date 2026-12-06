@@ -1,5 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Its own default port, so the suite never meets another starpod checkout's
+// dev server on 4321. --ignore-lock keeps the dev server in the foreground,
+// where Playwright can own it: Astro 7 backgrounds `astro dev` when an AI
+// agent runs it.
+const port = process.env.E2E_PORT || '4400';
+const baseURL = `http://localhost:${port}`;
+
 /**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
@@ -24,7 +31,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: 'http://localhost:4321',
+    baseURL,
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry'
@@ -70,8 +77,8 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: 'pnpm dev',
-    url: 'http://localhost:4321',
+    command: `pnpm dev --port ${port} --ignore-lock`,
+    url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180 * 1000
   }

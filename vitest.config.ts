@@ -4,11 +4,10 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   // starpod ships .tsx sources that resolve inside node_modules, where the
-  // tsconfig-based JSX detection doesn't apply — configure the Preact JSX
-  // transform explicitly.
-  esbuild: {
-    jsx: 'automatic',
-    jsxImportSource: 'preact'
+  // tsconfig-based JSX detection doesn't apply: configure the Preact JSX
+  // transform explicitly (Vite 8 transforms with oxc).
+  oxc: {
+    jsx: { runtime: 'automatic', importSource: 'preact' }
   },
   test: {
     environment: 'jsdom',
@@ -29,6 +28,21 @@ export default defineConfig({
       // module, so tests resolve it straight to the site's config file.
       'virtual:starpod/config': fileURLToPath(
         new URL('./starpod.config.ts', import.meta.url)
+      ),
+      // Content collections exist only inside an Astro build; tests mock them.
+      'astro:content': fileURLToPath(
+        new URL('./tests/unit/stubs/astro-content.ts', import.meta.url)
+      ),
+      // Image services exist only inside an Astro build; tests stub getImage.
+      'astro:assets': fileURLToPath(
+        new URL('./tests/unit/stubs/astro-assets.ts', import.meta.url)
+      ),
+      // The dock navigates with Astro's client router; tests stub it.
+      'astro:transitions/client': fileURLToPath(
+        new URL(
+          './tests/unit/stubs/astro-transitions-client.ts',
+          import.meta.url
+        )
       )
     }
   }

@@ -34,11 +34,13 @@ test('index page has correct meta', async ({ page }) => {
     `/_image?href=${encodeURIComponent(indexMeta.image)}&w=640&q=75`
   );
 
+  // The newest episode's own artwork, resized by the site rather than linked
+  // from the feed's art host.
   const firstEpisodeThumbnail = page.locator(
-    '[aria-label="EpisodeList"] li:first-of-type > div > img'
+    '[aria-label="Episodes"] li:first-of-type .xp-art img'
   );
   await expect(firstEpisodeThumbnail).toHaveAttribute(
     'src',
-    RegExp('^/_image[?]href=.*w=160&q=75$')
+    RegExp('^/_image[?]href=.*w=320')
   );
 });
