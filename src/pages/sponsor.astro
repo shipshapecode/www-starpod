@@ -61,7 +61,6 @@ type Tile =
       pos?: string;
       zoom?: number;
       stat?: { value: string; label: string };
-      wide?: boolean;
     }
   | { kind: 'posts'; posts: Array<(typeof xPosts)[number]>; span: 2 | 3 };
 
@@ -73,8 +72,7 @@ const wall: Array<Tile> = [
     facts: 'CascadiaJS 2026 · Robbie, on the mic',
     span: 4,
     ar: '16 / 10',
-    stat: { value: 'Top 10%', label: 'Podcast worldwide by downloads' },
-    wide: true
+    stat: { value: 'Top 10%', label: 'Podcast worldwide by downloads' }
   },
   { kind: 'posts', posts: [xPosts[2], xPosts[0]], span: 2 },
   {
@@ -87,8 +85,7 @@ const wall: Array<Tile> = [
     stat: {
       value: impressions.value,
       label: 'Monthly impressions, audio + video + social'
-    },
-    wide: true
+    }
   },
   {
     kind: 'photo',
@@ -162,7 +159,7 @@ const display =
             loading="eager"
             sizes="(min-width: 1024px) 40rem, 100vw"
             src={bottlePhoto}
-            widths={[640, 960, 1440]}
+            widths={[640, 960, 1280, 1920]}
           />
           <figcaption class="gr-chip absolute bottom-3 left-3">
             CascadiaJS 2026 · Mainstage
@@ -226,13 +223,9 @@ const display =
                         tile.pos &&
                         `object-position: ${tile.pos}; transform-origin: ${tile.pos}; --zoom: ${tile.zoom ?? 1}`
                       }
-                      sizes={
-                        tile.wide
-                          ? '(min-width: 1024px) 40rem, 100vw'
-                          : '(min-width: 1024px) 26rem, 100vw'
-                      }
+                      sizes={`(min-width: 48rem) ${tile.span * 12}rem, 100vw`}
                       src={tile.src}
-                      widths={tile.wide ? [640, 960, 1440] : [480, 768, 960]}
+                      widths={[640, 960, 1280, 1920]}
                     />
                     {tile.stat && (
                       <p class="gr-stat absolute bottom-3 left-3 m-0">
@@ -268,9 +261,9 @@ const display =
                 <Image
                   alt={`${host.name} on stage at CascadiaJS 2026`}
                   class="h-full w-full object-cover"
-                  sizes="(min-width: 1024px) 26rem, 100vw"
+                  sizes="(min-width: 48rem) 36rem, 100vw"
                   src={hostPhotos[host.handle]}
-                  widths={[480, 768, 1080]}
+                  widths={[640, 960, 1280]}
                 />
               </div>
               <div class="@container relative mx-6 -mt-10">
@@ -414,9 +407,9 @@ const display =
       <Image
         alt="Robbie and Adam at the CascadiaJS podium in a grand hall"
         class="absolute inset-0 -z-10 h-full w-full object-cover"
-        sizes="(min-width: 1024px) 60rem, 100vw"
+        sizes="(min-width: 1024px) 72rem, 100vw"
         src={widePhoto}
-        widths={[640, 960, 1440]}
+        widths={[640, 960, 1280, 1920]}
       />
       <div class="gr-scrim absolute inset-0 -z-10" aria-hidden="true"></div>
       <div class="px-6 pt-24 pb-8 sm:px-10 lg:pt-40 lg:pb-12">
