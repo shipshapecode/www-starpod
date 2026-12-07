@@ -705,13 +705,25 @@ const productIds: Record<string, string | undefined> = {
       .querySelectorAll<HTMLAnchorElement>('[data-to-packages]')
       .forEach((link) => {
         link.addEventListener('click', (event) => {
-          if (!packages) return;
+          // A modified click keeps its own meaning (a new tab or window).
+          if (
+            !packages ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          ) {
+            return;
+          }
           event.preventDefault();
           packages.scrollIntoView({
             behavior: reduced() ? 'auto' : 'smooth',
             block: 'start'
           });
-          history.replaceState(null, '', '#packages');
+          // Keep the ClientRouter's state on the entry, or Back to it from
+          // another page changes the URL but not the page.
+          history.replaceState(history.state, '', '#packages');
         });
       });
   };

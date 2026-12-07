@@ -114,6 +114,20 @@ const { class: className } = Astro.props;
     display: none;
   }
 
+  /* Full screen: the picture fills what the bar leaves. */
+  .gr-reel:fullscreen {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    border-radius: 0;
+
+    & video {
+      height: 100%;
+      min-height: 0;
+      aspect-ratio: auto;
+      object-fit: contain;
+    }
+  }
+
   /* The stage disc, at the size it takes in a bar rather than on a frame. */
   .gr-reel-play {
     width: 3.25rem;
@@ -166,8 +180,25 @@ const { class: className } = Astro.props;
           video.muted ? 'Turn the sound on' : 'Turn the sound off'
         );
       });
+      // Full screen takes the whole reel, controls included; where only the
+      // video can go full screen (iPhone Safari), the system player takes over.
       full.addEventListener('click', () => {
-        video.requestFullscreen?.().catch(() => {});
+        if (document.fullscreenElement === reel)
+          document.exitFullscreen().catch(() => {});
+        else if (reel.requestFullscreen)
+          reel.requestFullscreen().catch(() => {});
+        else
+          (
+            video as HTMLVideoElement & { webkitEnterFullscreen?: () => void }
+          ).webkitEnterFullscreen?.();
+      });
+      document.addEventListener('fullscreenchange', () => {
+        full.setAttribute(
+          'aria-label',
+          document.fullscreenElement === reel
+            ? 'Leave full screen'
+            : 'Watch full screen'
+        );
       });
       sync();
       tick();
