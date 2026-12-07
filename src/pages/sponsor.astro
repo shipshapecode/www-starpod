@@ -141,6 +141,18 @@ const lowestPrice = adPackages
 // The condensed uppercase display voice every Starpod title speaks in.
 const display =
   'm-0 font-display leading-none font-extrabold tracking-snug text-balance uppercase [font-stretch:72%]';
+
+// Polar product ids, read by literal name: Vite inlines a private env var
+// only where `import.meta.env.NAME` is spelled out, so a computed lookup
+// (import.meta.env[key]) is always undefined in the build.
+const productIds: Record<string, string | undefined> = {
+  POLAR_BOTTLEDROP_PRODUCT_ID: import.meta.env.POLAR_BOTTLEDROP_PRODUCT_ID,
+  POLAR_LABEL_PRODUCT_ID: import.meta.env.POLAR_LABEL_PRODUCT_ID,
+  POLAR_30SEC_PRODUCT_ID: import.meta.env.POLAR_30SEC_PRODUCT_ID,
+  POLAR_60SEC_PRODUCT_ID: import.meta.env.POLAR_60SEC_PRODUCT_ID,
+  POLAR_CRATE_PRODUCT_ID: import.meta.env.POLAR_CRATE_PRODUCT_ID,
+  POLAR_FULLBARREL_PRODUCT_ID: import.meta.env.POLAR_FULLBARREL_PRODUCT_ID
+};
 ---
 
 <Layout title="Sponsor">
@@ -392,7 +404,7 @@ const display =
                 heading={pkg.heading}
                 period={pkg.period}
                 price={pkg.price}
-                productId={import.meta.env[pkg.envKey] || `YOUR_${pkg.envKey}`}
+                productId={productIds[pkg.envKey] || `YOUR_${pkg.envKey}`}
               />
             </li>
           ))
