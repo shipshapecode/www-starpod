@@ -1,0 +1,52 @@
+---
+// A partner in the episode page's sponsor-card grammar: an outlined Surface
+// card at the card radius, the logo on a white circle, the name, what they
+// do, and a trailing Visit pill. The name's link covers the card.
+import { ArrowOutIcon } from 'starpod/src/components/icons';
+
+import type { Partner } from '../../data/sponsor';
+
+export interface Props {
+  partner: Partner;
+  class?: string;
+}
+
+const { partner, class: className } = Astro.props;
+
+const svgs = import.meta.glob('/src/img/sponsors/*.svg', {
+  query: '?raw',
+  import: 'default'
+});
+---
+
+<article
+  class:list={[
+    'ep-sponsor halo relative flex h-full flex-col gap-3 rounded-card border border-line bg-surface p-4 text-text',
+    className
+  ]}
+  data-props-for="pointer-local"
+>
+  <div class="flex items-center gap-3.5">
+    <span class="ep-logo">
+      <Fragment set:html={svgs[`/src/img/sponsors/${partner.img}`]?.() ?? ''} />
+    </span>
+    <h3 class="m-0 min-w-0 flex-1 text-base leading-5 font-demibold text-ink">
+      <a
+        class="no-underline after:absolute after:inset-0 after:rounded-card after:content-['']"
+        href={partner.url}
+        rel="noopener"
+        target="_blank"
+      >
+        {partner.name}
+      </a>
+    </h3>
+    <span aria-hidden="true" class="ep-pill">
+      Visit
+      <ArrowOutIcon size={14} />
+    </span>
+  </div>
+
+  <p class="m-0 max-w-lead flex-1 px-0.5 text-md leading-normal text-pretty">
+    {partner.blurb}
+  </p>
+</article>

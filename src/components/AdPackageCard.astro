@@ -1,6 +1,11 @@
 ---
 // The package's AdPackageCard with a Polar checkout link: the button opens
 // /api/checkout for the package's product rather than the contact page.
+//
+// Three rows (head, what you get, checkout) that a parent grid can hand down
+// through subgrid, so cards in a row line their prices and buttons up.
+import { CheckIcon } from './sponsor/icons';
+
 export interface Props {
   bullets: Array<string>;
   heading: string;
@@ -18,39 +23,44 @@ const {
 } = Astro.props;
 ---
 
-<div class="relative z-10 grid grid-rows-[auto_1fr] rounded-card bg-surface p-1">
-  <h2
-    class="m-0 rounded-tray bg-raised px-5 py-4 text-2xl font-bold text-ink lg:py-6"
-  >
-    {heading}
-  </h2>
-
-  <div class="flex flex-col px-5 sm:px-8">
-    <ul class="m-0 list-disc pl-5">
-      {
-        bullets.map((bullet) => (
-          <li class="border-b border-line py-6 text-balance text-text">
-            {bullet}
-          </li>
-        ))
-      }
-    </ul>
-
-    <p
-      class="mt-8 mb-12 flex-1 content-end text-[2.25rem] leading-10 font-bold text-ink tabular-nums"
+<article
+  class="package grid grid-rows-[auto_1fr_auto] rounded-card border border-line bg-surface p-1"
+>
+  <header class="rounded-tray bg-raised px-5 pt-5 pb-6">
+    <h3
+      class="m-0 font-display text-[clamp(1rem,0.92rem+0.35vw,1.2rem)] leading-[1.02] font-extrabold text-ink uppercase [font-stretch:78%]"
     >
-      {price}
-      <span class="text-[1.875rem] leading-9 font-light text-text">/</span>
-      <span class="text-lg text-text">{period}</span>
+      {heading}
+    </h3>
+    <p class="m-0 mt-4 flex items-baseline gap-2 text-muted">
+      <span
+        class="font-display text-[clamp(2.5rem,2rem+1.6vw,3.25rem)] leading-none font-extrabold text-ink tabular-nums [font-stretch:72%]"
+      >
+        {price}
+      </span>
+      <span class="text-md font-medium">{period}</span>
     </p>
+  </header>
 
+  <ul class="m-0 grid list-none content-start gap-3 px-5 pt-5 pb-6">
+    {
+      bullets.map((bullet) => (
+        <li class="flex gap-2.5 text-md leading-snug text-pretty text-text">
+          <span class="mt-px shrink-0 text-muted">
+            <CheckIcon size={18} />
+          </span>
+          {bullet}
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="px-4 pb-4">
     <a
-      class="btn mb-6 w-full"
+      class="button-primary w-full justify-center"
       href={`/api/checkout?products=${productId}`}
     >
-      <span class="rounded-full px-8 py-3 text-center text-md leading-5">
-        Become a sponsor
-      </span>
+      Become a sponsor
     </a>
   </div>
-</div>
+</article>
