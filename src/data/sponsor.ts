@@ -199,6 +199,14 @@ export const partners: Array<Partner> = [
     blurb: 'Git tooling developers actually like — a natural fit for our audience.'
   },
   {
+    id: 'mailtrap',
+    name: 'Mailtrap',
+    img: 'mailtrap.svg',
+    url: 'https://l.rw.rw/whiskey_web_and_whatnot_4',
+    blurb:
+      'Email delivery for developers: test, send, and inspect email in one place.'
+  },
+  {
     id: 'norlan',
     name: 'Norlan',
     img: 'norlan.svg',
