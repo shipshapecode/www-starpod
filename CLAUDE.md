@@ -6,7 +6,7 @@ code in this repository.
 ## What is this repo?
 
 The [whiskey.fm](https://whiskey.fm) website (Whiskey Web and Whatnot podcast).
-It consumes the [`starpod`](https://github.com/shipshapecode/starpod) npm
+It consumes the [`starpod`](https://github.com/Skill-Issue-Studios-LLC/starpod) npm
 package — an Astro integration that generates the entire core podcast site
 (episode pages, player, search, transcripts, LLM endpoints) from the RSS feed
 configured in `starpod.config.ts`. This repo holds only whiskey.fm-specific

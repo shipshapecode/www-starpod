@@ -1,7 +1,7 @@
 # whiskey.fm
 
 The website for [Whiskey Web and Whatnot](https://whiskey.fm), built with
-[Starpod](https://github.com/shipshapecode/starpod) — an Astro integration
+[Starpod](https://github.com/Skill-Issue-Studios-LLC/starpod) — an Astro integration
 that turns an RSS feed into a full podcast website.
 
 The `starpod` package generates the core site: episode pages, a persistent
@@ -38,7 +38,7 @@ Updating the site engine is a normal dependency bump:
 pnpm update starpod
 ```
 
-See the [starpod README](https://github.com/shipshapecode/starpod/tree/main/packages/starpod)
+See the [starpod README](https://github.com/Skill-Issue-Studios-LLC/starpod/tree/main/packages/starpod)
 for the configuration reference, integration options, and custom-page docs.
 Environment variables are listed in [.env.example](./.env.example) and
 documented in [CLAUDE.md](./CLAUDE.md).
